@@ -1,0 +1,100 @@
+/* Design tokens — single source of truth for color, type, spacing.
+   App chrome is always dark. [data-md-theme] scopes the markdown preview. */
+:root {
+  --font-sans: 'Poppins', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif;
+  --font-mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --reading-width: 760px;
+  --reading-width-min: 480px;
+  --reading-width-fluid: 100%;
+  --radius: 14px;
+  --radius-sm: 10px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --toolbar-h: 44px;
+  --topbar-h: 52px;
+  --statusbar-h: 34px;
+  --sidebar-w: 260px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  /* dark theme — app chrome + markdown default */
+  --bg: #15101f;
+  --bg-elevated: #1e1730;
+  --bg-inset: #281f3d;
+  --text: #ede9f7;
+  --text-muted: #a89fc2;
+  --border: #34294d;
+  --border-strong: #483a6a;
+  --accent: #a98bff;
+  --accent-hover: #c0a8ff;
+  --accent-contrast: #1a0c35;
+  --code-bg: #211a33;
+  --code-text: #abb2bf;
+  --code-border: #3a2f55;
+  --table-header-bg: #1e1730;
+  --table-stripe-bg: #1b1529;
+  --danger: #ff6b6b;
+
+  /* app chrome (dark) */
+  --brand: #b49bff;
+  --sidebar-bg: #110c1a;
+  --chrome-bg: #1a1327;
+  --nav-hover-bg: #2a2040;
+  --nav-active-bg: #41187e;
+  --nav-active-text: #e3d6ff;
+  --segment-track: #251c38;
+  --segment-active-bg: #5b2bb3;
+  --scrollbar-track: #1a1327;
+  --scrollbar-thumb: #6a43b8;
+  --scrollbar-thumb-hover: #8660d6;
+
+  /* modal chrome stays dark even while Markdown preview is light */
+  --modal-bg: #1a1327;
+  --modal-surface: #211a33;
+  --modal-inset: #281f3d;
+  --modal-text: #ede9f7;
+  --modal-text-muted: #a89fc2;
+  --modal-border: #34294d;
+
+  /* highlight.js tokens (One Dark Pro) */
+  --hl-comment: #5c6370;
+  --hl-keyword: #c678dd;
+  --hl-string: #98c379;
+  --hl-number: #d19a66;
+  --hl-title: #61afef;
+  --hl-attr: #e06c75;
+  --hl-symbol: #56b6c2;
+}
+
+/* Light markdown preview overrides — only affects descendants */
+[data-md-theme='light'] {
+  --bg: #ffffff;
+  --bg-elevated: #f7f3fd;
+  --text: #1f2328;
+  --text-muted: #656d76;
+  --border: #ddd3ef;
+  --border-strong: #c8bbe3;
+  --accent: #6a35c9;
+  --code-bg: #f5f1fb;
+  --code-text: #24292f;
+  --code-border: #ddd3ef;
+  --table-header-bg: #f7f3fd;
+  --table-stripe-bg: #f9f6fd;
+  --scrollbar-track: #f7f3fd;
+  --scrollbar-thumb: #8a62d8;
+  --scrollbar-thumb-hover: #6a35c9;
+
+  --hl-comment: #6a737d;
+  --hl-keyword: #d73a49;
+  --hl-string: #032f62;
+  --hl-number: #005cc5;
+  --hl-title: #6f42c1;
+  --hl-attr: #e36209;
+  --hl-symbol: #22863a;
+}
