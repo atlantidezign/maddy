@@ -30,6 +30,7 @@ Foundations, tools, images and links.
 - About: the blocks keep their height and the window scrolls, so the author box is never cut and the update check is always reachable.
 - `LICENSE` is in the repository root again so GitHub recognises it.
 - About: the window scrolls, so the update check is always reachable.
+- Visual editor: the *Image width* palette commands work on the selected block.
 - Visual editor: scrolling is synchronized with the split preview, formatting and table shortcuts work with the focus on the blocks (table commands act on the selected table: rows and columns at the end, alignment on every column), and the block list is memoized so long documents scroll smoothly.
 - Presentation: fade or slide transitions (`X`), speaker notes (`<!-- notes: … -->`, shown with `N`) and three themes (`T`).
 - Outline minimap also marks tables, code/diagram blocks and images.

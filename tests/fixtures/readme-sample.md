@@ -81,6 +81,13 @@
 <td align="center" width="50%"><img src="docs/screenshots/mermaid.png" alt="Mermaid diagrams"><br><sub>Mermaid diagrams</sub></td>
 <td align="center" width="50%"><img src="docs/screenshots/export.png" alt="Export to PDF, HTML, PNG"><br><sub>Export to PDF, HTML, PNG</sub></td>
 </tr>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/visual.png" alt="Visual editor with one block open for editing"><br><sub>Visual editor: double-click a block to edit just that one</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/palette.png" alt="Command palette"><br><sub>Command palette (<code>Ctrl+Shift+P</code>)</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="docs/screenshots/presentation.png" alt="Presentation mode" width="560"><br><sub>Presentation mode (<code>F5</code>): the document as slides</sub></td>
+</tr>
 </table>
 
 ## Relative images

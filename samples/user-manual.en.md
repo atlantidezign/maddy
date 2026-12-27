@@ -54,6 +54,7 @@ The document is drawn as in Preview, split into **blocks**: a paragraph, a headi
 - **Front matter** (the YAML header between `---` lines) opens as a form of fields. Fields with several values take one value per line. *Edit as source* switches to plain text.
 - Text that rich editing could not reproduce faithfully (for example inline HTML or footnotes) opens as clean Markdown source, so its meaning never changes.
 - Click a task checkbox to tick it without opening the block.
+- Formatting shortcuts (such as `Ctrl+B`) work while the focus is on the blocks or inside a block being edited, not inside the front matter fields or the source boxes.
 - Search highlights matches in the blocks; **Focus mode** fades every block but the active one; **Typewriter mode** keeps the active block in the middle of the screen.
 - The formatting commands of the palette work in the Visual editor too: while a block is open they apply to the selection, otherwise they apply to the selected block.
 
@@ -73,7 +74,7 @@ Plain Markdown with syntax highlighting.
 
 - Local images are found **relative to the file you have open**: `![Logo](assets/logo.png)`, `./img.png`, `../shared/img.png` all work, also in raw HTML (`<img src="...">`) and inside HTML tables.
 - **Paste** a screenshot or **drop** image files in the editor: Maddy saves them next to the document, in an `assets` folder (configurable in Settings), and writes the relative link.
-- Resize an image with the commands *Image width 25% / 50% / 75% / reset* from the palette (the caret must be on the image line). Other attributes are kept. In the split preview you can also drag the handle on the image.
+- Resize an image with the palette commands *Image width 25%*, *Image width 50%*, *Image width 75%* and *Image: original size*. In the Code editor the caret must be on the image's line; in the Visual editor, select the block that holds the image first (it resizes that block's first image). Other attributes are kept. In the split preview you can also drag the handle on the image.
 - The handle at the corner of an image also resizes it from Preview (Maddy switches to the Visual editor to apply the change).
 - *Delete unused attachments…* (palette) lists the images in the attachments folder that this document never mentions; you pick which to delete and confirm. Other documents may use the same files, so check before confirming.
 - Click an image in Preview to zoom; scroll or drag to pan.
@@ -85,9 +86,10 @@ A link to another Markdown file, such as `[Chapter 2](chapter2.md)` or `[Setup](
 
 ## 7. Tables
 
-- Insert a table with the palette (*Insert table*) or the toolbar.
-- In the Code editor, `Tab` and `Shift+Tab` move between cells; `Tab` in the last cell adds a row. The palette also has row/column insert and delete, alignment and *Format table*.
-- In the Visual editor, use the grid editor described above.
+- Insert a table with the palette (*Insert table*), the toolbar, or the **+** button of the Visual editor.
+- The other table commands (*Insert row above/below*, *Insert column left/right*, *Delete row*, *Delete column*, *Align column left/center/right*, *Format table*) appear in the palette only when a table is selected: in the Code editor put the caret inside the table; in the Visual editor click the table block once. In the Visual editor they act on the whole table: rows and columns are added or removed at the end, and alignment applies to every column.
+- In the Code editor, `Tab` and `Shift+Tab` move between cells; `Tab` in the last cell adds a row.
+- For cell-by-cell work in the Visual editor, double-click the table to open the grid editor described above.
 - HTML tables are never modified.
 
 ## 8. Search and replace
@@ -120,7 +122,7 @@ If another program edits or deletes a file you have open, Maddy notices:
 
 ## 13. Presentation mode
 
-`F5` turns the document into slides, split at `---` lines (or at H1/H2 headings when there are none). Use the arrow keys to move, `T` to change the theme (dark, light, high contrast), `N` to show the speaker notes, `X` to change the transition (fade, slide, none) and `Esc` to leave. Notes are written in the document as an HTML comment inside the slide: `<!-- notes: remind them about the budget -->`; the audience never sees them.
+`F5` turns the document into slides, split at `---` lines (or at H1/H2 headings when there are none). Use the arrow keys (or `Space`, `PageUp`/`PageDown`) to move, `Home` and `End` to jump to the first and last slide, `T` to change the theme (dark, light, high contrast), `N` to show the speaker notes, `X` to change the transition (fade, slide, none) and `Esc` to leave. Notes are written in the document as an HTML comment inside the slide: `<!-- notes: remind them about the budget -->`; the audience never sees them.
 
 ## 14. Export
 
@@ -128,10 +130,11 @@ Use the export button or the palette: **PDF** (`Ctrl+Shift+E`), **HTML** and **P
 
 ## 15. Commands, shortcuts and settings
 
-- **Command palette**: `Ctrl+Shift+P`. Type a few letters of what you want to do; every action in Maddy is listed.
+- **Command palette**: `Ctrl+Shift+P`, or the command icon in the right-hand group of the top bar. Type a few letters of what you want to do (in the language of the app), move with the arrows and press `Enter`. The palette lists only the commands that can run right now: for example the formatting and table commands need an editor and a document you can edit, so they do not appear while you are in Preview or looking at the guide, and the table commands need a selected table.
 - **Shortcuts**: Settings, *Shortcuts* lets you change any key combination.
 - **Settings** (gear icon): language, fonts and sizes, page width, theme, auto-save, images folder, spellcheck language, outline minimap and more.
 - **Info** (the *i* icon): version, author, update check and this manual.
+- **Checking for updates**: in Info, click *Check for updates*. Maddy asks GitHub for the latest published release only when you click (nothing is checked at startup) and tells you whether you are up to date, whether a new version exists (with a button that opens its page), whether no release has been published yet, or whether GitHub could not be reached.
 
 ## Good to know
 

@@ -10,6 +10,7 @@ import { parseFrontMatterForm } from '../lib/frontMatterForm'
 import { TableGridEditor } from './visual/TableGridEditor'
 import { activatePreviewSearchMatch, clearPreviewSearchHighlights, highlightPreviewSearchMatches } from '../lib/previewSearch'
 import { createCaseInsensitiveMatcher } from '../lib/search'
+import { resizeImageByIndex } from '../lib/imageTools'
 import { applyBlockCommand } from '../lib/blockCommands'
 import { canEditVisually } from '../lib/blockEditing'
 import { deleteColumn, deleteRow, emptyTable, insertColumn, insertRow, parseTable, serializeTable, setAlign, type Align } from '../lib/markdownTables'
@@ -201,6 +202,15 @@ export const VisualEditor = forwardRef<VisualEditorHandle, VisualEditorProps>(fu
           if (next !== block.text) applySource(replaceBlock(current, block, next))
           return true
         }
+      }
+      if (id.startsWith('image.width')) {
+        // On the selected block: its first image gets the width (the others keep theirs).
+        if (!block) return false
+        const width = id === 'image.width25' ? 25 : id === 'image.width50' ? 50 : id === 'image.width75' ? 75 : null
+        const edit = resizeImageByIndex(block.text, 0, width)
+        if (!edit) return false
+        applySource(replaceBlock(current, block, block.text.slice(0, edit.from) + edit.insert + block.text.slice(edit.to)))
+        return true
       }
       if (id.startsWith('table.') && id !== 'table.insert') {
         // On a selected table the palette acts on the whole table: rows and columns are added or
