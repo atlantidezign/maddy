@@ -61,4 +61,4 @@ First release of Maddy, inspired by [Moji](https://github.com/alexishida/Moji) b
 - Relative local images resolved against the directory of the open document, for Markdown `![](...)` **and** raw HTML `<img src>` (also inside tables), with any number of `../`, via the Tauri Asset Protocol with per-file runtime authorization.
 - HTML, PDF and PNG export produced in the WebView (PDF = one JPEG per page).
 - Violet visual identity, single-row icon-only toolbar, bundled Poppins font.
-- Rust unit tests, vitest tests, a real-WebView end-to-end scenario and a GitHub Actions workflow for Windows/macOS/Linux bundles.
+- Rust unit tests, vitest tests, a real-WebView end-to-end scenario.

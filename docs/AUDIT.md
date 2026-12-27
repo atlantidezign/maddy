@@ -16,8 +16,8 @@ Maddy is inspired by [Moji](https://github.com/alexishida/Moji) by Alex Ishida (
 | `draftStore.ts`, `draftJournal.ts`, `draftCapacity.ts` | untitled-document recovery | `drafts.rs`: manifest + snapshot + JSON-lines journal (UTF-16 offsets), compaction at 256 KB |
 | custom `*-asset://` protocol, `assetPaths.ts`, `assetCache.ts` | local images | **Asset Protocol + `convertFileSrc`**, see `docs/IMAGES.md` |
 | `export.ts` (`printToPDF`, `capturePage`, worker PNG encoder) | HTML/PDF/PNG | `src/native/exporter.ts` + `raster.ts` + `pdf.ts` in the WebView, destination chosen/written by `export_pick_path` / `export_write_file` |
-| `updater.ts` (electron-updater) | update check | `update.rs` release check (opt-in at build time) |
-| `electron-builder.yml` | packaging | `tauri.conf.json` `bundle` + `.github/workflows/build.yml` |
+| `updater.ts` (electron-updater) | update check | `update.rs` release check against the GitHub releases (on demand) |
+| `electron-builder.yml` | packaging | `tauri.conf.json` `bundle` (built by hand with `tauri build` on each OS) |
 | `benchmark.ts`, `scripts/*benchmark*`, `performance.ts` | Electron-specific benchmarking | removed (renderer metrics in `lib/performanceMetrics.ts` are kept) |
 
 Reused unchanged: React/TS components, CodeMirror 6 editor, markdown-it + plugins, highlight.js, KaTeX (texmath), Mermaid, DOMPurify, i18next (15 locales), the markdown Web Worker, preview virtualization, split-scroll, search/replace, outline, themes, styles.
@@ -60,6 +60,6 @@ Chromium's `webContents.printToPDF` has no portable counterpart across WKWebView
 
 ## Known limits
 
-* Only Linux/WebKitGTK was executed. Windows and macOS code paths compile conditionally but were not run; the CI workflow is meant to do it.
+* Only Linux/WebKitGTK was executed. Windows and macOS code paths compile conditionally but were not run: they need a manual test on those systems (see TODO.md).
 * Images: absolute paths and `file:` URLs are refused (relative-to-document only); `srcset` on local images is dropped; images over 64 MB (25 MB for export inlining) are refused.
 * Mermaid diagrams that embed local images by path are not specially handled.
