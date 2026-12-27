@@ -834,6 +834,14 @@ fn request_close(app: &AppHandle) {
 #[tauri::command]
 async fn renderer_ready(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     state.renderer_ready.store(true, Ordering::SeqCst);
+    // The window starts hidden (no grey frame at the wrong place); the first painted UI shows it.
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+    if let Some(splash) = app.get_webview_window("splash") {
+        let _ = splash.destroy();
+    }
     let pending: Vec<PathBuf> = std::mem::take(&mut *lock(&state.pending_open));
     for path in pending {
         open_document_path(&app, path);
@@ -932,12 +940,47 @@ pub fn run() {
             }
             reveal_main_window(app);
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build());
+        .plugin(
+            // Position and size come back while the window is still hidden; it is shown once the UI has painted.
+            tauri_plugin_window_state::Builder::default()
+                .with_denylist(&["splash"])
+                .with_state_flags(tauri_plugin_window_state::StateFlags::all() - tauri_plugin_window_state::StateFlags::VISIBLE)
+                .build(),
+        );
 
     let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            // Splash: the app icon in a small borderless window until the main window is ready.
+            #[cfg(not(feature = "e2e"))]
+            {
+                let _ = tauri::WebviewWindowBuilder::new(app, "splash", tauri::WebviewUrl::App("splash.html".into()))
+                    .title("Maddy")
+                    .inner_size(240.0, 240.0)
+                    .center()
+                    .decorations(false)
+                    .resizable(false)
+                    .always_on_top(true)
+                    .skip_taskbar(true)
+                    .background_color(tauri::window::Color(21, 16, 31, 255))
+                    .build();
+            }
+            // Safety net: the window starts hidden and is shown when the UI is ready; never leave it hidden for good.
+            {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(8));
+                    if let Some(window) = handle.get_webview_window("main") {
+                        if !window.is_visible().unwrap_or(true) {
+                            let _ = window.show();
+                        }
+                    }
+                    if let Some(splash) = handle.get_webview_window("splash") {
+                        let _ = splash.destroy();
+                    }
+                });
+            }
             let data_dir = std::env::var("MADDY_DATA_DIR")
                 .ok()
                 .filter(|_| cfg!(feature = "e2e"))
@@ -986,6 +1029,8 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // Only the main window takes part in the unsaved-changes flow (not the startup splash).
+            if window.label() != "main" { return; }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let app = window.app_handle();
                 let state = app.state::<AppState>();

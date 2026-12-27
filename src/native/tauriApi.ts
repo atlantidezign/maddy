@@ -172,6 +172,8 @@ export function createTauriApi(): RendererApi {
     },
     confirmClose: (shouldClose) => invoke('confirm_close', { shouldClose }),
     notifyReady: () => {
+      // The UI is mounted; the window (hidden until now) can be shown. Not waiting on animation frames:
+      // a hidden WebView may not run them, and the dark window background covers the first paint.
       void Promise.allSettled(registrations).then(() => invoke('renderer_ready'))
     },
     requestQuit: () => void invoke('request_quit'),

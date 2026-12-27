@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.1]
+
+Startup polish and a working update check.
+
+### Fixed
+
+- Startup: the window now opens hidden, gets its saved position and size, and is shown once the first screen has painted (with a dark background), so there is no grey flash at a different place on the desktop. While it waits, a small borderless splash (240 × 240 px) with the app icon is shown in the middle of the screen and closed when the main window appears. A safety timer shows the window after 8 seconds even if the interface fails to start.
+- **Update check** works out of the box: it asks the GitHub releases of `atlantidezign/maddy` (only when you click *Check for updates*) and reports no release yet, offline, up to date, or a new version with a link to its page. Before, it was disabled unless the build set `MADDY_RELEASES_REPO`, which is why About said updates were unavailable.
+- About: the blocks keep their height and the window scrolls, so the author box is never cut and the update check is always reachable.
+
+### Changed
+
+- `LICENSE` is in the repository root so GitHub recognises it. The GitHub Actions build workflow was removed: releases are built by hand.
+- Manuals: palette, tables, images and update check documented; the *Image width* commands work in the Visual editor.
+
 ## [1.1.0]
 
 Foundations, tools, images and links.
@@ -26,10 +41,6 @@ Foundations, tools, images and links.
 - Visual editor completions: palette formatting commands (on the open block, or on the selected one), search highlights with navigation, Focus and Typewriter modes, and front matter as a key/value form (flat fields and lists; anything richer stays source).
 - **User manual** in English and Italian (other languages show the English one), opened from the About page.
 - Images: the resize handle also works from the Preview of a writable document (it switches to the Visual editor and applies the change); new palette command *Delete unused attachments…* with a list and a confirmation before anything is deleted (Rust `list_attachments` / `delete_attachments`, plain image file names only, inside the attachments folder).
-- **Update check** now works out of the box: it asks the GitHub releases of `atlantidezign/maddy` (only when you click *Check for updates*), and reports no release yet, offline, up to date or a new version with a link to its page. Before, it was disabled unless the build set `MADDY_RELEASES_REPO`, which is why About said updates were unavailable.
-- About: the blocks keep their height and the window scrolls, so the author box is never cut and the update check is always reachable.
-- `LICENSE` is in the repository root again so GitHub recognises it.
-- About: the window scrolls, so the update check is always reachable.
 - Visual editor: the *Image width* palette commands work on the selected block.
 - Visual editor: scrolling is synchronized with the split preview, formatting and table shortcuts work with the focus on the blocks (table commands act on the selected table: rows and columns at the end, alignment on every column), and the block list is memoized so long documents scroll smoothly.
 - Presentation: fade or slide transitions (`X`), speaker notes (`<!-- notes: … -->`, shown with `N`) and three themes (`T`).

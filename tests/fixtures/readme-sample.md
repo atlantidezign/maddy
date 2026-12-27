@@ -156,7 +156,7 @@ npm run dist             # tauri build: installers for the current OS
 
 ## Packaging
 
-`tauri build` produces the native installers of the platform it runs on (cross-compiling the WebView stack is not supported), so each OS builds on its own runner; [.github/workflows/build.yml](.github/workflows/build.yml) does that for Windows (NSIS/MSI), macOS (universal DMG) and Linux (deb, rpm, AppImage), with optional signing:
+`tauri build` produces the native installers of the platform it runs on (cross-compiling the WebView stack is not supported), so build on each OS you want to ship for. There is no automated build in the repository: releases are built and published by hand. The outputs are:
 
 | Platform | Output | Signing |
 | --- | --- | --- |
