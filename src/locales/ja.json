@@ -47,7 +47,10 @@
     "resizeSplit": "ペインの幅を変更",
     "settings": "設定",
     "about": "このアプリについて",
-    "language": "言語"
+    "language": "言語",
+    "commandPalette": "コマンドパレット",
+    "visualEditor": "ビジュアルエディター",
+    "codeEditor": "コードエディター（Markdownソース）"
   },
   "sidebar": {
     "outline": "アウトライン",
@@ -63,7 +66,10 @@
     "guide": "Markdown ガイド",
     "lineCount": "行数: {{count}}",
     "tokenCount": "トークン: {{count}}",
-    "wordCount": "単語数: {{count}}"
+    "wordCount": "単語数: {{count}}",
+    "charCount": "文字数: {{count}}",
+    "readingTime": "約{{count}}分で読めます",
+    "selection": "選択: {{words}} 語、{{characters}} 文字"
   },
   "preview": {
     "copyCode": "コードをコピー",
@@ -99,7 +105,8 @@
     "zoomLevel": "ズーム: {{value}}%",
     "minimap": "図のミニマップ",
     "exportDiagramPng": "図を PNG として書き出す",
-    "diagramExportFailed": "図を PNG として書き出せませんでした"
+    "diagramExportFailed": "図を PNG として書き出せませんでした",
+    "resizeImage": "ドラッグして画像のサイズを変更"
   },
   "welcome": {
     "tagline": "軽くてシンプルな Markdown リーダー",
@@ -187,7 +194,14 @@
       "indent": "インデントを増やす",
       "outdent": "インデントを減らす",
       "exitFocus": "エディタのフォーカスを解除"
-    }
+    },
+    "spellcheck": "エディターでスペルチェック",
+    "focusMode": "フォーカスモード(他の段落を暗くする)",
+    "typewriterMode": "タイプライターモード(行を中央に保つ)",
+    "attachmentsDir": "貼り付け・ドロップした画像のフォルダー（ドキュメントの隣）",
+    "outlineMinimap": "エディターの端にアウトラインのミニマップを表示",
+    "spellcheckLanguage": "スペルチェックの言語",
+    "spellcheckSameAsUi": "インターフェースと同じ"
   },
   "aboutDialog": {
     "title": "このアプリについて",
@@ -203,11 +217,15 @@
     "updateChecking": "GitHub Releases を確認中...",
     "updateCurrent": "Maddy {{version}} は最新です。",
     "updateAvailable": "Maddy {{version}} を利用できます。",
-    "updateFailed": "更新を確認できませんでした。再試行してください。",
+    "updateFailed": "アップデートを確認できませんでした。{{error}}",
     "updateUnsupported": "このビルドでは更新確認を利用できません。",
     "openReleases": "更新",
     "whyNameTitle": "なぜ Maddy?",
-    "whyNameBody": "Maddy は、高速で強力、かつ相対パスで参照された画像も含めて画像を適切に扱えるデスクトップ向け Markdown エディターが必要だったことから生まれました。"
+    "whyNameBody": "Maddy は、高速で強力、かつ相対パスで参照された画像も含めて画像を適切に扱えるデスクトップ向け Markdown エディターが必要だったことから生まれました。",
+    "manualBody": "Maddy の使い方をステップごとに説明します。",
+    "manualOpen": "ユーザーマニュアルを開く",
+    "updateNone": "Maddy {{version}} が現在のバージョンです。公開済みのリリースはまだありません。",
+    "updateOffline": "GitHub に接続できません。接続を確認して、もう一度お試しください。"
   },
   "update": {
     "availableTitle": "新しいバージョンがあります",
@@ -261,6 +279,248 @@
     "replaceNeedsSearch": "検索語を入力してください。",
     "replaceNone": "一致する項目がありません。",
     "replaceOneSuccess": "{{count}} 件を置換しました。",
-    "replaceAllSuccess": "{{count}} 件を置換しました。"
+    "replaceAllSuccess": "{{count}} 件を置換しました。",
+    "copiedMarkdown": "Markdownとしてコピーしました",
+    "copiedHtml": "HTMLとしてコピーしました",
+    "copiedText": "プレーンテキストとしてコピーしました",
+    "copyFailed": "コピーできませんでした: {{error}}",
+    "notInTable": "先にカーソルを Markdown の表の中に置いてください。",
+    "editorOnly": "このコマンドを使うにはエディターに切り替えてください。",
+    "zenHint": "Zenモード: Esc で終了",
+    "imageNeedsEditor": "画像を追加するには、エディターでドキュメントを開いてください。",
+    "imageNeedsSave": "先にドキュメントを保存してください。画像はその隣のフォルダーに保存されます。",
+    "imageFailed": "画像を追加できませんでした: {{error}}",
+    "imageAdded": "{{count}} 枚の画像を「{{dir}}」に保存しました",
+    "noImageOnLine": "現在の行に画像がありません。",
+    "imageResizeUnavailable": "この画像をソースに対応付けられません。パレットの画像幅コマンドを使ってください。",
+    "frontMatterExists": "このドキュメントにはすでにフロントマターがあります。"
+  },
+  "externalChange": {
+    "modifiedTitle": "ファイルがディスク上で変更されました",
+    "modifiedBody": "「{{name}}」は別のプログラムによって変更され、こちらには未保存の変更があります。どうしますか?",
+    "conflictBody": "「{{name}}」は開いた後にディスク上で変更されました。今保存すると、その変更を上書きする可能性があります。",
+    "deletedTitle": "ファイルが存在しません",
+    "deletedBody": "「{{name}}」はMaddyの外で削除または移動されました。未保存のバージョンは開いたままです。",
+    "reload": "ディスクから再読み込み",
+    "saveAs": "名前を付けて保存…",
+    "overwrite": "上書き",
+    "keepMine": "自分のバージョンを保持",
+    "reloaded": "「{{name}}」がディスク上で変更されたため再読み込みしました。",
+    "deletedNotice": "「{{name}}」はディスク上に存在しません。",
+    "showDiff": "差分を表示",
+    "hideDiff": "差分を隠す",
+    "diffLegend": "「-」はMaddyのみ、「+」はディスクのみ",
+    "diffLoading": "ファイルを読み込み中…",
+    "diffTooLarge": "差分が大きすぎて表示できません。",
+    "diffUnavailable": "ディスク上のファイルを読み込めませんでした。",
+    "diffNone": "行の差分はありません。"
+  },
+  "formatToolbar": {
+    "label": "書式"
+  },
+  "palette": {
+    "title": "コマンドパレット",
+    "placeholder": "コマンドを入力…",
+    "empty": "一致するコマンドがありません"
+  },
+  "shortcuts": {
+    "hint": "ショートカットをクリックし、新しいキーを押します。Backspace で削除します。",
+    "recording": "新しいキーを押してください。Esc で取り消し、Backspace で削除。",
+    "press": "キーを押してください…",
+    "none": "なし",
+    "reset": "リセット",
+    "resetAll": "すべてリセット",
+    "needsModifier": "Ctrl/Cmd とキーの組み合わせ、またはファンクションキーを使ってください。",
+    "conflict": "すでに使用中: {{command}}"
+  },
+  "commandGroups": {
+    "file": "ファイル",
+    "view": "表示",
+    "edit": "編集",
+    "format": "書式",
+    "table": "表",
+    "tools": "ツール",
+    "app": "アプリ"
+  },
+  "commands": {
+    "file": {
+      "new": "新規ドキュメント",
+      "open": "開く…",
+      "save": "保存",
+      "saveAs": "名前を付けて保存…",
+      "close": "タブを閉じる",
+      "exportPdf": "PDFとして書き出し",
+      "exportHtml": "HTMLとして書き出し",
+      "exportPng": "PNGとして書き出し",
+      "quit": "終了"
+    },
+    "doc": {
+      "next": "次のタブ",
+      "prev": "前のタブ"
+    },
+    "view": {
+      "toggleMode": "プレビュー/エディターを切り替え",
+      "toggleSplit": "分割表示の切り替え",
+      "toggleOutline": "アウトラインの切り替え",
+      "fullscreen": "全画面表示の切り替え",
+      "zen": "Zenモードの切り替え",
+      "focusMode": "フォーカスモードの切り替え",
+      "typewriterMode": "タイプライターモードの切り替え",
+      "zoomIn": "文字を大きく",
+      "zoomOut": "文字を小さく",
+      "zoomReset": "文字サイズをリセット",
+      "toggleTheme": "プレビューテーマの切り替え",
+      "visualEditor": "ビジュアルエディター",
+      "codeEditor": "コードエディター",
+      "presentation": "プレゼンテーションモード"
+    },
+    "edit": {
+      "find": "検索",
+      "replace": "置換",
+      "findNext": "次を検索",
+      "findPrevious": "前を検索",
+      "copyMarkdown": "Markdownとしてコピー",
+      "copyHtml": "HTMLとしてコピー",
+      "copyText": "プレーンテキストとしてコピー"
+    },
+    "format": {
+      "bold": "太字",
+      "italic": "斜体",
+      "strike": "取り消し線",
+      "inlineCode": "インラインコード",
+      "link": "リンク",
+      "image": "画像",
+      "heading1": "見出し 1",
+      "heading2": "見出し 2",
+      "heading3": "見出し 3",
+      "bulletList": "箇条書き",
+      "numberedList": "番号付きリスト",
+      "taskList": "タスクリスト",
+      "quote": "引用",
+      "codeBlock": "コードブロック",
+      "rule": "水平線",
+      "frontMatter": "フロントマターを挿入 (YAML)"
+    },
+    "table": {
+      "insert": "表を挿入",
+      "rowAbove": "上に行を挿入",
+      "rowBelow": "下に行を挿入",
+      "columnLeft": "左に列を挿入",
+      "columnRight": "右に列を挿入",
+      "deleteRow": "行を削除",
+      "deleteColumn": "列を削除",
+      "alignLeft": "列を左揃え",
+      "alignCenter": "列を中央揃え",
+      "alignRight": "列を右揃え",
+      "format": "表を整形"
+    },
+    "app": {
+      "palette": "コマンドパレット",
+      "shortcuts": "キーボードショートカット",
+      "settings": "設定",
+      "about": "Maddyについて"
+    },
+    "image": {
+      "width25": "画像の幅 25%",
+      "width50": "画像の幅 50%",
+      "width75": "画像の幅 75%",
+      "widthReset": "画像: 元のサイズ"
+    },
+    "nav": {
+      "back": "前のドキュメントに戻る",
+      "forward": "次のドキュメントに進む"
+    },
+    "attachments": {
+      "clean": "未使用の添付を削除…"
+    }
+  },
+  "outline": {
+    "minimap": "アウトラインのミニマップ"
+  },
+  "presentation": {
+    "hint": "← → 移動、N ノート、T テーマ、X 切り替え効果、Esc 終了",
+    "noSlides": "表示する内容がありません。ドキュメントが空です。",
+    "close": "プレゼンテーションを終了",
+    "notes": "スピーカーノート",
+    "noNotes": "このスライドにノートはありません。HTML コメントで追加: notes: …"
+  },
+  "visual": {
+    "addBlock": "下にブロックを追加",
+    "removeBlock": "このブロックを削除",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "empty": "ドキュメントは空です。最初のブロックを追加してください:",
+    "done": "完了",
+    "cancel": "キャンセル",
+    "language": "言語",
+    "sourceHint": "意味が変わらないようソースとして編集",
+    "kind": {
+      "html": "HTML",
+      "mermaid": "Mermaid 図",
+      "math": "数式",
+      "code": "コード",
+      "table": "表",
+      "frontmatter": "フロントマター (YAML)",
+      "tasks": "タスクリスト",
+      "other": "定義",
+      "markdown": "Markdown"
+    },
+    "tool": {
+      "bold": "太字",
+      "italic": "斜体",
+      "strike": "取り消し線",
+      "code": "インラインコード",
+      "link": "リンク",
+      "linkApply": "適用",
+      "paragraph": "段落",
+      "h1": "見出し 1",
+      "h2": "見出し 2",
+      "h3": "見出し 3",
+      "bullet": "箇条書き",
+      "ordered": "番号付きリスト",
+      "quote": "引用"
+    },
+    "table": {
+      "addRow": "+ 行",
+      "addColumn": "+ 列",
+      "deleteRow": "− 行",
+      "deleteColumn": "− 列"
+    },
+    "insert": {
+      "paragraph": "テキスト",
+      "heading1": "見出し 1",
+      "heading2": "見出し 2",
+      "heading3": "見出し 3",
+      "bullet": "箇条書き",
+      "ordered": "番号付きリスト",
+      "tasks": "タスクリスト",
+      "quote": "引用",
+      "table": "表",
+      "code": "コードブロック",
+      "mermaid": "Mermaid 図",
+      "math": "数式",
+      "rule": "区切り線",
+      "html": "HTML ブロック",
+      "image": "画像"
+    },
+    "frontMatter": {
+      "key": "項目",
+      "value": "値",
+      "add": "項目を追加",
+      "remove": "項目を削除",
+      "list": "値のリスト (1 行に 1 つ)",
+      "listHint": "1 行に 1 項目",
+      "source": "ソースとして編集"
+    }
+  },
+  "attachments": {
+    "title": "未使用の添付",
+    "body": "「{{folder}}」内のこれらの画像はこのドキュメントで使われていません。削除するものを選んでください。",
+    "note": "このドキュメントだけを確認しました。他のドキュメントがこれらのファイルを使っている可能性があります。削除したファイルは復元できません。",
+    "delete": "選択した {{count}} 件を削除",
+    "needsFile": "先にドキュメントをファイルに保存してください。添付はその隣にあります。",
+    "none": "「{{folder}}」に未使用の画像はありません。",
+    "deleted": "{{count}} 個のファイルを削除しました。",
+    "failed": "添付: {{error}}"
   }
 }

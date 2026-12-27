@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it'
 import anchor from 'markdown-it-anchor'
+import { frontMatterPlugin } from './frontMatter'
 import taskLists from 'markdown-it-task-lists'
 import sub from 'markdown-it-sub'
 import sup from 'markdown-it-sup'
@@ -247,6 +248,7 @@ function createMarkdownRenderer(): MarkdownIt {
   renderer.use(deflist)
   renderer.use(abbr)
   renderer.use(emoji)
+  renderer.use(frontMatterPlugin)
 
   // Images are intentionally NOT rewritten here. markdown-it only sees `![](...)` tokens, while raw
   // HTML `<img>` (html_inline / html_block) bypasses its image rule altogether. Every `img[src]`,
@@ -402,6 +404,11 @@ function estimatedBlockHeight(tokens: MarkdownToken[], text: string): number {
     : Math.max(1, Math.ceil(text.length / 80))
   const wrappedLines = Math.max(1, Math.ceil(text.length / 88))
   return Math.max(48, Math.max(sourceLines, wrappedLines) * 24, imageCount * 360, tableRows * 34, displayMath * 96)
+}
+
+/** Block tokens of a source, with `map` line ranges; used to address top-level blocks in the Visual editor. */
+export function parseSourceTokens(source: string): MarkdownToken[] {
+  return md.parse((source ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'), {})
 }
 
 export function extractMarkdownOutlineCore(source: string): OutlineItem[] {

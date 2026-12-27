@@ -47,7 +47,10 @@
     "resizeSplit": "Redimensionner les volets",
     "settings": "Paramètres",
     "about": "À propos",
-    "language": "Langue"
+    "language": "Langue",
+    "commandPalette": "Palette de commandes",
+    "visualEditor": "Éditeur visuel",
+    "codeEditor": "Éditeur de code (source Markdown)"
   },
   "sidebar": {
     "outline": "Plan",
@@ -63,7 +66,10 @@
     "guide": "Guide Markdown",
     "lineCount": "Lignes : {{count}}",
     "tokenCount": "Jetons : {{count}}",
-    "wordCount": "Mots : {{count}}"
+    "wordCount": "Mots : {{count}}",
+    "charCount": "Caractères : {{count}}",
+    "readingTime": "~{{count}} min de lecture",
+    "selection": "Sélection : {{words}} mots, {{characters}} caractères"
   },
   "preview": {
     "copyCode": "Copier le code",
@@ -99,7 +105,8 @@
     "zoomLevel": "Zoom : {{value}} %",
     "minimap": "Mini-carte du diagramme",
     "exportDiagramPng": "Exporter le diagramme en PNG",
-    "diagramExportFailed": "Impossible d’exporter le diagramme en PNG"
+    "diagramExportFailed": "Impossible d’exporter le diagramme en PNG",
+    "resizeImage": "Faites glisser pour redimensionner l’image"
   },
   "welcome": {
     "tagline": "Un lecteur Markdown simple et léger",
@@ -187,7 +194,14 @@
       "indent": "Augmenter le retrait",
       "outdent": "Réduire le retrait",
       "exitFocus": "Quitter l’éditeur"
-    }
+    },
+    "spellcheck": "Correcteur orthographique dans l’éditeur",
+    "focusMode": "Mode concentration (estomper les autres paragraphes)",
+    "typewriterMode": "Mode machine à écrire (ligne centrée)",
+    "attachmentsDir": "Dossier des images collées ou déposées (à côté du document)",
+    "outlineMinimap": "Minicarte du plan sur le bord de l’éditeur",
+    "spellcheckLanguage": "Langue du correcteur",
+    "spellcheckSameAsUi": "Comme l’interface"
   },
   "aboutDialog": {
     "title": "À propos",
@@ -203,11 +217,15 @@
     "updateChecking": "Recherche dans les versions GitHub…",
     "updateCurrent": "Maddy {{version}} est à jour.",
     "updateAvailable": "Maddy {{version}} est disponible.",
-    "updateFailed": "Impossible de rechercher les mises à jour. Réessayez.",
+    "updateFailed": "Impossible de rechercher les mises à jour. {{error}}",
     "updateUnsupported": "La recherche de mises à jour n’est pas disponible dans cette version.",
     "openReleases": "Mettre à jour",
     "whyNameTitle": "Pourquoi Maddy ?",
-    "whyNameBody": "Maddy est né du besoin d'un éditeur Markdown de bureau rapide, puissant et capable de bien gérer les images, y compris celles référencées par des chemins relatifs."
+    "whyNameBody": "Maddy est né du besoin d'un éditeur Markdown de bureau rapide, puissant et capable de bien gérer les images, y compris celles référencées par des chemins relatifs.",
+    "manualBody": "Utiliser Maddy pas à pas.",
+    "manualOpen": "Ouvrir le manuel",
+    "updateNone": "Maddy {{version}} est la version actuelle : aucune version n'a encore été publiée.",
+    "updateOffline": "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez."
   },
   "update": {
     "availableTitle": "Nouvelle version disponible",
@@ -261,6 +279,248 @@
     "replaceNeedsSearch": "Saisissez d’abord un terme à rechercher.",
     "replaceNone": "Aucune occurrence trouvée.",
     "replaceOneSuccess": "{{count}} occurrence remplacée.",
-    "replaceAllSuccess": "{{count}} occurrences remplacées."
+    "replaceAllSuccess": "{{count}} occurrences remplacées.",
+    "copiedMarkdown": "Copié en Markdown",
+    "copiedHtml": "Copié en HTML",
+    "copiedText": "Copié en texte brut",
+    "copyFailed": "Copie impossible : {{error}}",
+    "notInTable": "Placez d’abord le curseur dans un tableau Markdown.",
+    "editorOnly": "Passez à l’éditeur pour utiliser cette commande.",
+    "zenHint": "Mode Zen : appuyez sur Échap pour quitter",
+    "imageNeedsEditor": "Ouvrez un document dans l’éditeur pour ajouter des images.",
+    "imageNeedsSave": "Enregistrez d’abord le document : les images sont stockées dans un dossier à côté.",
+    "imageFailed": "Impossible d’ajouter l’image : {{error}}",
+    "imageAdded": "{{count}} image(s) enregistrée(s) dans « {{dir}} »",
+    "noImageOnLine": "Aucune image sur la ligne courante.",
+    "imageResizeUnavailable": "Impossible de relier cette image à la source ici. Utilisez les commandes de largeur d’image de la palette.",
+    "frontMatterExists": "Ce document a déjà un front matter."
+  },
+  "externalChange": {
+    "modifiedTitle": "Fichier modifié sur le disque",
+    "modifiedBody": "« {{name}} » a été modifié par un autre programme et vous avez des modifications non enregistrées ici. Que voulez-vous faire ?",
+    "conflictBody": "« {{name}} » a changé sur le disque depuis son ouverture. Enregistrer maintenant pourrait écraser ces modifications.",
+    "deletedTitle": "Le fichier n’existe plus",
+    "deletedBody": "« {{name}} » a été supprimé ou déplacé hors de Maddy. Votre version non enregistrée reste ouverte.",
+    "reload": "Recharger depuis le disque",
+    "saveAs": "Enregistrer sous…",
+    "overwrite": "Écraser",
+    "keepMine": "Garder ma version",
+    "reloaded": "« {{name}} » a changé sur le disque et a été rechargé.",
+    "deletedNotice": "« {{name}} » n’existe plus sur le disque.",
+    "showDiff": "Afficher les différences",
+    "hideDiff": "Masquer les différences",
+    "diffLegend": "« - » seulement dans Maddy, « + » seulement sur le disque",
+    "diffLoading": "Lecture du fichier…",
+    "diffTooLarge": "Les différences sont trop volumineuses pour être affichées.",
+    "diffUnavailable": "Impossible de lire le fichier sur le disque.",
+    "diffNone": "Aucune différence de lignes."
+  },
+  "formatToolbar": {
+    "label": "Mise en forme"
+  },
+  "palette": {
+    "title": "Palette de commandes",
+    "placeholder": "Saisissez une commande…",
+    "empty": "Aucune commande correspondante"
+  },
+  "shortcuts": {
+    "hint": "Cliquez sur un raccourci, puis appuyez sur les nouvelles touches. Retour arrière le supprime.",
+    "recording": "Appuyez sur les nouvelles touches, Échap annule, Retour arrière supprime.",
+    "press": "Appuyez sur les touches…",
+    "none": "Aucun",
+    "reset": "Réinitialiser",
+    "resetAll": "Tout réinitialiser",
+    "needsModifier": "Utilisez Ctrl/Cmd avec une touche, ou une touche de fonction.",
+    "conflict": "Déjà utilisé par : {{command}}"
+  },
+  "commandGroups": {
+    "file": "Fichier",
+    "view": "Affichage",
+    "edit": "Édition",
+    "format": "Format",
+    "table": "Tableau",
+    "tools": "Outils",
+    "app": "App"
+  },
+  "commands": {
+    "file": {
+      "new": "Nouveau document",
+      "open": "Ouvrir…",
+      "save": "Enregistrer",
+      "saveAs": "Enregistrer sous…",
+      "close": "Fermer l’onglet",
+      "exportPdf": "Exporter en PDF",
+      "exportHtml": "Exporter en HTML",
+      "exportPng": "Exporter en PNG",
+      "quit": "Quitter"
+    },
+    "doc": {
+      "next": "Onglet suivant",
+      "prev": "Onglet précédent"
+    },
+    "view": {
+      "toggleMode": "Basculer aperçu / éditeur",
+      "toggleSplit": "Activer/désactiver la vue partagée",
+      "toggleOutline": "Afficher/masquer le plan",
+      "fullscreen": "Plein écran",
+      "zen": "Mode Zen",
+      "focusMode": "Mode concentration",
+      "typewriterMode": "Mode machine à écrire",
+      "zoomIn": "Agrandir la police",
+      "zoomOut": "Réduire la police",
+      "zoomReset": "Réinitialiser la police",
+      "toggleTheme": "Changer le thème de l’aperçu",
+      "visualEditor": "Éditeur visuel",
+      "codeEditor": "Éditeur de code",
+      "presentation": "Mode présentation"
+    },
+    "edit": {
+      "find": "Rechercher",
+      "replace": "Remplacer",
+      "findNext": "Rechercher suivant",
+      "findPrevious": "Rechercher précédent",
+      "copyMarkdown": "Copier en Markdown",
+      "copyHtml": "Copier en HTML",
+      "copyText": "Copier en texte brut"
+    },
+    "format": {
+      "bold": "Gras",
+      "italic": "Italique",
+      "strike": "Barré",
+      "inlineCode": "Code en ligne",
+      "link": "Lien",
+      "image": "Image",
+      "heading1": "Titre 1",
+      "heading2": "Titre 2",
+      "heading3": "Titre 3",
+      "bulletList": "Liste à puces",
+      "numberedList": "Liste numérotée",
+      "taskList": "Liste de tâches",
+      "quote": "Citation",
+      "codeBlock": "Bloc de code",
+      "rule": "Ligne horizontale",
+      "frontMatter": "Insérer un front matter (YAML)"
+    },
+    "table": {
+      "insert": "Insérer un tableau",
+      "rowAbove": "Insérer une ligne au-dessus",
+      "rowBelow": "Insérer une ligne en dessous",
+      "columnLeft": "Insérer une colonne à gauche",
+      "columnRight": "Insérer une colonne à droite",
+      "deleteRow": "Supprimer la ligne",
+      "deleteColumn": "Supprimer la colonne",
+      "alignLeft": "Aligner la colonne à gauche",
+      "alignCenter": "Centrer la colonne",
+      "alignRight": "Aligner la colonne à droite",
+      "format": "Mettre en forme le tableau"
+    },
+    "app": {
+      "palette": "Palette de commandes",
+      "shortcuts": "Raccourcis clavier",
+      "settings": "Paramètres",
+      "about": "À propos de Maddy"
+    },
+    "image": {
+      "width25": "Largeur de l’image 25 %",
+      "width50": "Largeur de l’image 50 %",
+      "width75": "Largeur de l’image 75 %",
+      "widthReset": "Image : taille d’origine"
+    },
+    "nav": {
+      "back": "Retour au document précédent",
+      "forward": "Document suivant (historique)"
+    },
+    "attachments": {
+      "clean": "Supprimer les pièces jointes inutilisées…"
+    }
+  },
+  "outline": {
+    "minimap": "Minicarte du plan"
+  },
+  "presentation": {
+    "hint": "← → pour naviguer, N notes, T thème, X transition, Échap pour quitter",
+    "noSlides": "Rien à présenter : le document est vide.",
+    "close": "Quitter la présentation",
+    "notes": "Notes du présentateur",
+    "noNotes": "Aucune note sur cette diapositive. Ajoutez-en avec un commentaire HTML : notes: …"
+  },
+  "visual": {
+    "addBlock": "Ajouter un bloc dessous",
+    "removeBlock": "Supprimer ce bloc",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "empty": "Ce document est vide. Ajoutez le premier bloc :",
+    "done": "Terminé",
+    "cancel": "Annuler",
+    "language": "Langage",
+    "sourceHint": "Modifié comme source pour ne jamais changer son sens",
+    "kind": {
+      "html": "HTML",
+      "mermaid": "Diagramme Mermaid",
+      "math": "Formule",
+      "code": "Code",
+      "table": "Tableau",
+      "frontmatter": "Front matter (YAML)",
+      "tasks": "Liste de tâches",
+      "other": "Définitions",
+      "markdown": "Markdown"
+    },
+    "tool": {
+      "bold": "Gras",
+      "italic": "Italique",
+      "strike": "Barré",
+      "code": "Code en ligne",
+      "link": "Lien",
+      "linkApply": "Appliquer",
+      "paragraph": "Paragraphe",
+      "h1": "Titre 1",
+      "h2": "Titre 2",
+      "h3": "Titre 3",
+      "bullet": "Liste à puces",
+      "ordered": "Liste numérotée",
+      "quote": "Citation"
+    },
+    "table": {
+      "addRow": "+ Ligne",
+      "addColumn": "+ Colonne",
+      "deleteRow": "− Ligne",
+      "deleteColumn": "− Colonne"
+    },
+    "insert": {
+      "paragraph": "Texte",
+      "heading1": "Titre 1",
+      "heading2": "Titre 2",
+      "heading3": "Titre 3",
+      "bullet": "Liste à puces",
+      "ordered": "Liste numérotée",
+      "tasks": "Liste de tâches",
+      "quote": "Citation",
+      "table": "Tableau",
+      "code": "Bloc de code",
+      "mermaid": "Diagramme Mermaid",
+      "math": "Formule",
+      "rule": "Séparateur",
+      "html": "Bloc HTML",
+      "image": "Image"
+    },
+    "frontMatter": {
+      "key": "Champ",
+      "value": "Valeur",
+      "add": "Ajouter un champ",
+      "remove": "Retirer le champ",
+      "list": "Liste de valeurs (une par ligne)",
+      "listHint": "Un élément par ligne",
+      "source": "Modifier comme source"
+    }
+  },
+  "attachments": {
+    "title": "Pièces jointes inutilisées",
+    "body": "Ces images de « {{folder}} » ne sont pas citées dans ce document. Choisissez lesquelles supprimer.",
+    "note": "Seul ce document a été vérifié : d'autres peuvent encore utiliser ces fichiers. Les fichiers supprimés sont irrécupérables.",
+    "delete": "Supprimer {{count}} sélectionnés",
+    "needsFile": "Enregistrez d'abord le document dans un fichier : les pièces jointes sont à côté.",
+    "none": "Aucune image inutilisée dans « {{folder}} ».",
+    "deleted": "{{count}} fichiers supprimés.",
+    "failed": "Pièces jointes : {{error}}"
   }
 }

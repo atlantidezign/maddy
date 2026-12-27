@@ -36,6 +36,10 @@ interface PreviewProps {
   onSearchMatchCountChange: (count: number) => void
   settings: Settings
   onOpenLocalPath: (fileUrl: string) => void
+  /** A link to another Markdown file: opens it in a tab. */
+  onOpenLinkedDocument: (fileUrl: string) => void
+  /** When set, hovering an image offers a drag handle; `total` is the number of images in the preview. */
+  onResizeImage?: (index: number, widthPercent: number, total: number) => void
   onPreviewHeadingsChange: (headings: HTMLElement[]) => void
   /** Publishes the scroller so the split view can follow the editor. */
   onPaneElement?: (element: HTMLDivElement | null) => void
@@ -94,6 +98,8 @@ export function Preview({
   onSearchMatchCountChange,
   settings,
   onOpenLocalPath,
+  onOpenLinkedDocument,
+  onResizeImage,
   onPreviewHeadingsChange,
   onPaneElement,
   className
@@ -105,6 +111,57 @@ export function Preview({
   const mermaidPatchGeneration = useRef(0)
   const previewMountMeasure = useRef<{ generation: number; finish: (details?: Record<string, number>) => void } | null>(null)
   const [activeDiagram, setActiveDiagram] = useState<ActiveDiagram | null>(null)
+  const [resizeHandle, setResizeHandle] = useState<{ index: number; total: number; left: number; top: number } | null>(null)
+  const resizeDragRef = useRef<{ image: HTMLImageElement; startWidth: number; reference: number; percent: number } | null>(null)
+
+  const previewImages = (): HTMLImageElement[] =>
+    bodyRef.current ? Array.from(bodyRef.current.querySelectorAll<HTMLImageElement>('img')).filter((img) => !img.closest('.katex, .mermaid-diagram')) : []
+
+  const handleImageHover = (event: React.MouseEvent): void => {
+    if (!onResizeImage || virtualized || resizeDragRef.current) return
+    const target = event.target as HTMLElement
+    if (target instanceof HTMLImageElement) {
+      const images = previewImages()
+      const index = images.indexOf(target)
+      if (index < 0) return
+      const rect = target.getBoundingClientRect()
+      setResizeHandle({ index, total: images.length, left: rect.right - 14, top: rect.bottom - 14 })
+    } else if (!(target as HTMLElement).closest?.('.image-resize-handle')) {
+      setResizeHandle(null)
+    }
+  }
+
+  const startResize = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (!resizeHandle || !bodyRef.current) return
+    const image = previewImages()[resizeHandle.index]
+    if (!image) return
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const styles = getComputedStyle(bodyRef.current)
+    const reference = bodyRef.current.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight)
+    resizeDragRef.current = { image, startWidth: image.getBoundingClientRect().width, reference: Math.max(reference, 50), percent: 0 }
+  }
+
+  const moveResize = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const drag = resizeDragRef.current
+    if (!drag) return
+    const left = drag.image.getBoundingClientRect().left
+    const percent = Math.min(100, Math.max(5, Math.round(((event.clientX - left) / drag.reference) * 20) * 5))
+    drag.percent = percent
+    drag.image.style.width = `${(percent / 100) * drag.reference}px`
+    drag.image.style.height = 'auto'
+  }
+
+  const endResize = (): void => {
+    const drag = resizeDragRef.current
+    const handle = resizeHandle
+    resizeDragRef.current = null
+    setResizeHandle(null)
+    if (!drag || !handle) return
+    drag.image.style.width = ''
+    drag.image.style.height = ''
+    if (drag.percent > 0) onResizeImage?.(handle.index, drag.percent, handle.total)
+  }
   const [measuredBlockHeights, setMeasuredBlockHeights] = useState<Map<number, number>>(new Map())
   const [virtualViewport, setVirtualViewport] = useState({ scrollTop: 0, height: 760 })
   const [domPatchVersion, setDomPatchVersion] = useState(0)
@@ -375,11 +432,12 @@ export function Preview({
     }
     if (/^file:/i.test(href)) {
       e.preventDefault()
-      onOpenLocalPath(href)
+      if (/\.(md|markdown|mdown|mkd|txt)$/i.test(href.split('#')[0].split('?')[0])) onOpenLinkedDocument(href)
+      else onOpenLocalPath(href)
     }
     // External http(s) links carry target="_blank"; the main process opens them
     // in the OS browser via the window-open handler.
-  }, [onOpenLocalPath, openDiagramAt, t, virtualBlocks, virtualized])
+  }, [onOpenLinkedDocument, onOpenLocalPath, openDiagramAt, t, virtualBlocks, virtualized])
 
   useEffect(() => {
     if (!bodyRef.current) return
@@ -706,7 +764,20 @@ export function Preview({
             '--reading-width': `${settings.previewWidth}%`
           } as CSSProperties}
           onClick={handleClick}
+          onMouseMove={handleImageHover}
+          onMouseLeave={(e) => { if (!(e.relatedTarget instanceof Element && e.relatedTarget.closest('.image-resize-handle'))) setResizeHandle(null) }}
           dangerouslySetInnerHTML={{ __html: html }}
+        />
+      )}
+      {resizeHandle && onResizeImage && (
+        <div
+          className="image-resize-handle"
+          style={{ left: resizeHandle.left, top: resizeHandle.top }}
+          title={t('preview.resizeImage')}
+          onPointerDown={startResize}
+          onPointerMove={moveResize}
+          onPointerUp={endResize}
+          onPointerCancel={endResize}
         />
       )}
       <MermaidDiagramDialog

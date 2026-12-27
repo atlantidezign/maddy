@@ -34,6 +34,14 @@ export const IconSettings = (p: IconProps): JSX.Element => (
   </svg>
 )
 
+export const IconCommand = (p: IconProps): JSX.Element => (
+  <svg {...base} {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="m8 10 3 2-3 2" />
+    <path d="M13 15h4" />
+  </svg>
+)
+
 export const IconInfo = (p: IconProps): JSX.Element => (
   <svg {...base} {...p}>
     <circle cx="12" cy="12" r="9" />

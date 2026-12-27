@@ -372,3 +372,40 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* YAML front matter, collapsed above the document. */
+.markdown-body .front-matter {
+  margin: 0 0 1.4em;
+  padding: 0.45em 0.9em;
+  font-size: 0.85em;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 10px;
+  opacity: 0.85;
+}
+
+.markdown-body .front-matter summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.markdown-body .front-matter pre {
+  margin: 0.6em 0 0;
+  white-space: pre-wrap;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Drag handle that resizes the hovered image (writes a percentage width into the source). */
+.image-resize-handle {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--accent, #7c3aed);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  cursor: nwse-resize;
+  z-index: 30;
+  touch-action: none;
+}

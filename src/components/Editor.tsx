@@ -1,15 +1,17 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, type CSSProperties } from 'react'
-import { Decoration, type Command, type DecorationSet, EditorView, keymap, lineNumbers } from '@codemirror/view'
-import { Annotation, EditorSelection, EditorState, Compartment, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state'
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { markdown } from '@codemirror/lang-markdown'
-import { HighlightStyle, syntaxHighlighting, defaultHighlightStyle, indentUnit } from '@codemirror/language'
+import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, crosshairCursor, drawSelection, keymap, lineNumbers, rectangularSelection } from '@codemirror/view'
+import { Annotation, EditorState, Compartment, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state'
+import { defaultKeymap, history, historyKeymap, redo, undo } from '@codemirror/commands'
+import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
+import { HighlightStyle, codeFolding, defaultHighlightStyle, foldGutter, foldKeymap, indentUnit, syntaxHighlighting, syntaxTree } from '@codemirror/language'
 import { search, searchKeymap, SearchQuery } from '@codemirror/search'
 import { tags } from '@lezer/highlight'
 import type { DraftEditPayload, Theme } from '@/shared'
 import { extractMarkdownOutline } from '../lib/markdown'
 import { measureRendererNextFrame } from '../lib/performanceMetrics'
 import { collectDraftEdits } from '../lib/draftEdits'
+import { isInTable, runEditorCommand, tableNavigate } from '../lib/editorCommands'
+import { markdownForPaste } from '../lib/clipboard'
 import { EDITOR_INDENT_UNIT, indentWithTab, outdentWithShiftTab } from '../lib/editorIndent'
 import type { OutlineItem } from '../lib/outline'
 
@@ -34,6 +36,22 @@ interface EditorProps {
   onBlur: () => void
   /** First source line showing in the viewport, used to follow along in the live preview. */
   onVisibleLineChange?: (line: number) => void
+  spellcheck: boolean
+  /** Interface language, used by the spellchecker. */
+  language: string
+  focusMode: boolean
+  typewriterMode: boolean
+  /** Caret moved: whether it sits in a Markdown table, and the size of the selection if any. */
+  onCaretContextChange: (context: EditorCaretContext) => void
+  /** Image files found on the clipboard; the host stores them and inserts the references. */
+  onPasteImages: (files: File[]) => void
+  /** Kept mounted as the document model while the Visual editor is shown on top of it. */
+  hidden?: boolean
+}
+
+export interface EditorCaretContext {
+  inTable: boolean
+  selection: { words: number; characters: number } | null
 }
 
 export interface EditorHandle {
@@ -47,6 +65,23 @@ export interface EditorHandle {
   scrollToLine: (line: number) => void
   /** Discard pending preview-driven measurements when the user takes over the editor. */
   cancelScrollSync: () => void
+  /** Drop the cached editor state of a tab whose text was replaced from outside. */
+  forgetDocument: (documentId: string) => void
+  /** Run a registry command (formatting, tables) on the editor; false when it does not apply. */
+  runCommand: (id: string) => boolean
+  /** Calls `listener` after every document change; returns the unsubscribe function. */
+  onDocChange: (listener: () => void) => () => void
+  undo: () => boolean
+  redo: () => boolean
+  /** Applies one text change (e.g. an image resize) as a normal, undoable edit. */
+  applyEdit: (edit: { from: number; to: number; insert: string }) => void
+  /** Inserts text at the caret (replacing the selection) and focuses the editor. */
+  insertText: (text: string) => void
+  /** Text of the current selection, or '' when nothing is selected. */
+  getSelectedText: () => string
+  /** Offset of the caret (selection start) in the document. */
+  getCaretOffset: () => number
+  focus: () => void
 }
 
 export interface EditorDocumentStats {
@@ -111,80 +146,12 @@ const oneDarkProHighlightStyle = HighlightStyle.define([
 
 const oneDarkProExtensions = [oneDarkProEditorTheme, syntaxHighlighting(oneDarkProHighlightStyle)]
 
-function wrapMarkdown(before: string, after = before, placeholder = ''): Command {
-  return (view) => {
-    if (view.state.readOnly) return false
-    const transaction = view.state.changeByRange((range) => {
-      const selected = view.state.sliceDoc(range.from, range.to)
-      const inner = selected || placeholder
-      const insert = `${before}${inner}${after}`
-      const anchor = range.from + before.length
-      const head = anchor + inner.length
-
-      return {
-        changes: { from: range.from, to: range.to, insert },
-        range: EditorSelection.range(anchor, head)
-      }
-    })
-    view.dispatch(transaction, { scrollIntoView: true, userEvent: 'input.markdown' })
-    view.focus()
-    return true
-  }
-}
-
-const insertLink: Command = (view) => {
-  if (view.state.readOnly) return false
-  const transaction = view.state.changeByRange((range) => {
-    const selected = view.state.sliceDoc(range.from, range.to) || 'text'
-    const before = `[${selected}](`
-    const after = 'url)'
-
-    return {
-      changes: { from: range.from, to: range.to, insert: `${before}${after}` },
-      range: EditorSelection.range(range.from + before.length, range.from + before.length + 3)
-    }
-  })
-  view.dispatch(transaction, { scrollIntoView: true, userEvent: 'input.markdown' })
-  view.focus()
-  return true
-}
-
-function toggleLinePrefix(prefix: string): Command {
-  return (view) => {
-    if (view.state.readOnly) return false
-    const changes = view.state.changeByRange((range) => {
-      const line = view.state.doc.lineAt(range.from)
-      const text = line.text
-      const trimmedStart = text.length - text.trimStart().length
-      const markerFrom = line.from + trimmedStart
-
-      if (text.slice(trimmedStart).startsWith(prefix)) {
-        return {
-          changes: { from: markerFrom, to: markerFrom + prefix.length, insert: '' },
-          range: EditorSelection.cursor(Math.max(line.from, range.head - prefix.length))
-        }
-      }
-
-      return {
-        changes: { from: markerFrom, insert: prefix },
-        range: EditorSelection.cursor(range.head + prefix.length)
-      }
-    })
-    view.dispatch(changes, { scrollIntoView: true, userEvent: 'input.markdown' })
-    view.focus()
-    return true
-  }
-}
-
+// Formatting shortcuts (bold, italic, links, lists...) live in the command registry
+// (`lib/commands.ts`) and are dispatched by App.tsx, so they can be customized.
 const markdownKeymap = [
-  { key: 'Mod-b', run: wrapMarkdown('**', '**', 'bold') },
-  { key: 'Mod-i', run: wrapMarkdown('*', '*', 'italic') },
-  { key: 'Mod-k', run: insertLink },
-  { key: 'Mod-l', run: toggleLinePrefix('- ') },
-  { key: 'Mod-Shift-l', run: toggleLinePrefix('- [ ] ') },
-  { key: 'Tab', run: indentWithTab, preventDefault: true },
-  { key: 'Shift-Tab', run: outdentWithShiftTab, preventDefault: true },
-  { key: 'Mod-Shift-k', run: wrapMarkdown('```\n', '\n```', 'code') },
+  // Inside a Markdown table Tab moves between cells; anywhere else it indents.
+  { key: 'Tab', run: (view: EditorView) => tableNavigate(view, 1) || indentWithTab(view), preventDefault: true },
+  { key: 'Shift-Tab', run: (view: EditorView) => tableNavigate(view, -1) || outdentWithShiftTab(view), preventDefault: true },
   // Tab indents instead of moving focus, which traps keyboard users inside the editor.
   // `Mod-Escape` was tried first (it's what CodeMirror's own docs suggest as an escape
   // hatch), but Windows reserves plain Ctrl+Escape for the Start menu and never delivers
@@ -198,6 +165,74 @@ const markdownKeymap = [
     }
   }
 ]
+
+/** Lines outside the paragraph being edited are dimmed in focus mode. */
+const dimmedLine = Decoration.line({ class: 'cm-dimmed-line' })
+
+const focusModePlugin = ViewPlugin.fromClass(class {
+  decorations: DecorationSet
+  constructor(view: EditorView) {
+    this.decorations = this.build(view)
+  }
+  update(update: ViewUpdate): void {
+    if (update.docChanged || update.selectionSet || update.viewportChanged) this.decorations = this.build(update.view)
+  }
+  build(view: EditorView): DecorationSet {
+    const { state } = view
+    const doc = state.doc
+    const caret = doc.lineAt(state.selection.main.head).number
+    let first = caret
+    let last = caret
+    if (doc.line(caret).text.trim() !== '') {
+      while (first > 1 && doc.line(first - 1).text.trim() !== '') first -= 1
+      while (last < doc.lines && doc.line(last + 1).text.trim() !== '') last += 1
+    }
+    const builder = new RangeSetBuilder<Decoration>()
+    for (const { from, to } of view.visibleRanges) {
+      let line = doc.lineAt(from)
+      for (;;) {
+        if (line.number < first || line.number > last) builder.add(line.from, line.from, dimmedLine)
+        if (line.to >= to || line.number >= doc.lines) break
+        line = doc.line(line.number + 1)
+      }
+    }
+    return builder.finish()
+  }
+}, { decorations: (plugin) => plugin.decorations })
+
+function inCodeAt(state: EditorState, pos: number): boolean {
+  const name = syntaxTree(state).resolveInner(pos, -1).name
+  return name === 'FencedCode' || name === 'CodeBlock' || name === 'CodeText' || name === 'InlineCode' || name === 'CodeInfo'
+}
+
+function viewOptions(spellcheck: boolean, language: string, focusMode: boolean) {
+  return [
+    EditorView.contentAttributes.of({ spellcheck: spellcheck ? 'true' : 'false', lang: language, autocorrect: 'off', autocapitalize: 'off' }),
+    focusMode ? focusModePlugin : []
+  ]
+}
+
+function selectionStatsOf(state: EditorState): { words: number; characters: number } | null {
+  let from = 0
+  let to = 0
+  let total = 0
+  for (const range of state.selection.ranges) {
+    total += range.to - range.from
+    if (total > 2_000_000) return null
+  }
+  if (total === 0) return null
+  let words = 0
+  let characters = 0
+  for (const range of state.selection.ranges) {
+    from = range.from
+    to = range.to
+    const text = state.sliceDoc(from, to)
+    characters += text.length
+    const found = text.match(/\S+/g)
+    words += found ? found.length : 0
+  }
+  return { words, characters }
+}
 
 // App.tsx owns Ctrl+F, F3/Ctrl+G, and Escape through its own top-bar search UI and the
 // window-level keydown listener doesn't stopPropagation, so leaving CodeMirror's own
@@ -357,7 +392,7 @@ function countIdleStats(state: EditorState): EditorIdleStats {
 }
 
 /** CodeMirror 6 Markdown source editor with theme-aware styling. */
-export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ documentId, documentIds, value, readOnly, theme, fontSize, searchTerm, activeSearchIndex, highlightActive, headingToReveal, outlineVisible, onSearchMatchCountChange, onChange, onEdits, onIdleStatsChange, onOutlineChange, onBlur, onVisibleLineChange }, ref): JSX.Element {
+export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ documentId, documentIds, value, readOnly, theme, fontSize, searchTerm, activeSearchIndex, highlightActive, headingToReveal, outlineVisible, onSearchMatchCountChange, onChange, onEdits, onIdleStatsChange, onOutlineChange, onBlur, onVisibleLineChange, spellcheck, language, focusMode, typewriterMode, onCaretContextChange, onPasteImages, hidden }, ref): JSX.Element {
   const hostRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const stateCacheRef = useRef(new Map<string, EditorState>())
@@ -382,6 +417,15 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ do
   onOutlineChangeRef.current = onOutlineChange
   const onVisibleLineChangeRef = useRef(onVisibleLineChange)
   onVisibleLineChangeRef.current = onVisibleLineChange
+  const docChangeListeners = useRef(new Set<() => void>())
+  const onPasteImagesRef = useRef(onPasteImages)
+  onPasteImagesRef.current = onPasteImages
+  const onCaretContextChangeRef = useRef(onCaretContextChange)
+  onCaretContextChangeRef.current = onCaretContextChange
+  const lastCaretContext = useRef<EditorCaretContext>({ inTable: false, selection: null })
+  const typewriterRef = useRef(typewriterMode)
+  typewriterRef.current = typewriterMode
+  const viewOptionsCompartment = useRef(new Compartment())
   const visibleLineFrame = useRef(0)
   const scrollToLineFrame = useRef(0)
   const scrollSyncGeneration = useRef(0)
@@ -423,6 +467,38 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ do
       const generation = ++scrollSyncGeneration.current
       scrollToLineFrame.current = scrollLineToTop(view, line, () => generation === scrollSyncGeneration.current)
     },
+    runCommand: (id: string) => {
+      const view = viewRef.current
+      if (!view) return false
+      const done = runEditorCommand(view, id)
+      if (done) view.focus()
+      return done
+    },
+    onDocChange: (listener) => {
+      docChangeListeners.current.add(listener)
+      return () => { docChangeListeners.current.delete(listener) }
+    },
+    undo: () => (viewRef.current ? undo(viewRef.current) : false),
+    redo: () => (viewRef.current ? redo(viewRef.current) : false),
+    applyEdit: (edit) => {
+      viewRef.current?.dispatch({ changes: edit, userEvent: 'input.resize' })
+    },
+    insertText: (text: string) => {
+      const view = viewRef.current
+      if (!view) return
+      view.dispatch(view.state.replaceSelection(text), { userEvent: 'input.paste', scrollIntoView: true })
+      view.focus()
+    },
+    getSelectedText: () => {
+      const state = viewRef.current?.state
+      if (!state) return ''
+      return state.selection.ranges.map((range) => state.sliceDoc(range.from, range.to)).join('\n')
+    },
+    getCaretOffset: () => viewRef.current?.state.selection.main.from ?? 0,
+    focus: () => viewRef.current?.focus(),
+    forgetDocument: (id: string) => {
+      stateCacheRef.current.delete(id)
+    },
     cancelScrollSync: () => {
       scrollSyncGeneration.current += 1
       window.cancelAnimationFrame(scrollToLineFrame.current)
@@ -435,20 +511,64 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ do
         lineNumbers(),
         readOnlyCompartment.current.of(EditorState.readOnly.of(readOnly)),
         history(),
-        keymap.of([...markdownKeymap, ...defaultKeymap, ...historyKeymap, ...editorSearchKeymap]),
-        markdown(),
+        EditorState.allowMultipleSelections.of(true),
+        drawSelection(),
+        rectangularSelection(),
+        crosshairCursor(),
+        codeFolding(),
+        foldGutter(),
+        keymap.of([...markdownKeymap, ...foldKeymap, ...defaultKeymap, ...historyKeymap, ...editorSearchKeymap]),
+        viewOptionsCompartment.current.of(viewOptions(spellcheck, language, focusMode)),
+        markdown({ base: markdownLanguage }),
         indentUnit.of(EDITOR_INDENT_UNIT),
         search(),
         externalSearchHighlight,
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
         EditorView.lineWrapping,
         EditorView.domEventHandlers({
-          blur: () => onBlurRef.current()
+          blur: () => onBlurRef.current(),
+          paste: (event, view) => {
+            if (view.state.readOnly || !event.clipboardData) return false
+            // A screenshot or a copied picture: store it as a file beside the document. Rich text that
+            // merely carries a rendering image (Word, spreadsheets) keeps going through the text path.
+            const images = Array.from(event.clipboardData.files).filter((file) => file.type.startsWith('image/'))
+            if (images.length > 0) {
+              const plain = event.clipboardData.getData('text/plain').trim()
+              const htmlText = event.clipboardData.getData('text/html').replace(/<[^>]*>/g, '').trim()
+              if (!plain && !htmlText) {
+                event.preventDefault()
+                onPasteImagesRef.current(images)
+                return true
+              }
+            }
+            const clip = { html: event.clipboardData.getData('text/html'), text: event.clipboardData.getData('text/plain') }
+            const inCode = view.state.selection.ranges.some((range) => inCodeAt(view.state, range.head))
+            const markdown = markdownForPaste(clip, { inCode })
+            if (markdown === null) return false
+            event.preventDefault()
+            view.dispatch(view.state.replaceSelection(markdown), { userEvent: 'input.paste', scrollIntoView: true })
+            return true
+          }
         }),
         themeCompartment.current.of(theme === 'dark' ? oneDarkProExtensions : []),
         EditorView.updateListener.of((update) => {
           const externalSync = update.transactions.some((transaction) => transaction.annotation(externalContentSync))
           if (update.docChanged || update.viewportChanged) notifyVisibleLine()
+          if (update.docChanged) docChangeListeners.current.forEach((listener) => listener())
+          if (update.selectionSet || update.docChanged) {
+            const next: EditorCaretContext = { inTable: isInTable(update.state), selection: selectionStatsOf(update.state) }
+            const previous = lastCaretContext.current
+            if (next.inTable !== previous.inTable || next.selection?.words !== previous.selection?.words || next.selection?.characters !== previous.selection?.characters) {
+              lastCaretContext.current = next
+              onCaretContextChangeRef.current(next)
+            }
+            if (typewriterRef.current && update.view.hasFocus) {
+              const view = update.view
+              window.requestAnimationFrame(() => {
+                if (view.dom.isConnected) view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: 'center' }) })
+              })
+            }
+          }
           if (update.docChanged && !externalSync) {
             const stats = { length: update.state.doc.length, lines: update.state.doc.lines }
             measureRendererNextFrame('editor:transaction-to-frame', stats)
@@ -558,6 +678,10 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ do
     viewRef.current?.requestMeasure()
   }, [fontSize])
 
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: viewOptionsCompartment.current.reconfigure(viewOptions(spellcheck, language, focusMode)) })
+  }, [spellcheck, language, focusMode])
+
   // Reconfigure only the theme when it changes.
   useEffect(() => {
     viewRef.current?.dispatch({
@@ -616,5 +740,5 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ do
     view.focus()
   }, [headingToReveal])
 
-  return <div className="editor-pane pane" ref={hostRef} style={{ '--editor-font-size': `${fontSize}px` } as CSSProperties} />
+  return <div className="editor-pane pane" hidden={hidden} ref={hostRef} style={{ '--editor-font-size': `${fontSize}px` } as CSSProperties} />
 })

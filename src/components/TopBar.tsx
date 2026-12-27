@@ -2,7 +2,7 @@ import { memo, useState, useCallback, useEffect, useRef, type ChangeEvent, type 
 import { useTranslation } from 'react-i18next'
 import { SettingsButton } from './SettingsButton'
 import { FontSizeButton } from './FontSizeButton'
-import { IconMoon, IconSun, IconEye, IconPencil, IconDownload, IconOpen, IconFilePlus, IconSave, IconInfo, IconReplace, IconReplaceAll, IconX, IconLayoutWidth, IconSidebar, IconSplitPreview, IconChevronRight } from './icons'
+import { IconMoon, IconSun, IconEye, IconPencil, IconCode, IconDownload, IconOpen, IconFilePlus, IconSave, IconInfo, IconCommand, IconReplace, IconReplaceAll, IconX, IconLayoutWidth, IconSidebar, IconSplitPreview, IconChevronRight } from './icons'
 import type { ExportFormat, Theme } from '@/shared'
 
 interface TopBarProps {
@@ -15,6 +15,8 @@ interface TopBarProps {
   aboutOpen: boolean
   theme: Theme
   onSetMode: (mode: 'view' | 'edit') => void
+  editorStyle: 'code' | 'visual'
+  onSetEditorStyle: (style: 'code' | 'visual') => void
   onOpen: () => void
   onSave: () => void
   onNew: () => void
@@ -22,6 +24,7 @@ interface TopBarProps {
   onExport: (format: ExportFormat) => void
   onOpenSettings: () => void
   onOpenAbout: () => void
+  onOpenPalette: () => void
   onSearch: (term: string) => void
   onFindNext: () => void
   onFindPrevious: () => void
@@ -171,15 +174,26 @@ export const TopBar = memo(function TopBar(props: TopBarProps): JSX.Element {
             <IconEye width={17} height={17} />
           </button>
           <button
-            className={`tbtn ${viewActive('edit') ? 'tbtn--active' : ''}`}
-            onClick={() => props.onSetMode('edit')}
+            className={`tbtn ${viewActive('edit') && props.editorStyle === 'visual' ? 'tbtn--active' : ''}`}
+            onClick={() => { props.onSetEditorStyle('visual'); props.onSetMode('edit') }}
             disabled={!props.hasDoc}
             role="tab"
-            aria-selected={viewActive('edit')}
-            title={t('toolbar.editor')}
-            aria-label={t('toolbar.editor')}
+            aria-selected={viewActive('edit') && props.editorStyle === 'visual'}
+            title={t('toolbar.visualEditor')}
+            aria-label={t('toolbar.visualEditor')}
           >
             <IconPencil width={17} height={17} />
+          </button>
+          <button
+            className={`tbtn ${viewActive('edit') && props.editorStyle === 'code' ? 'tbtn--active' : ''}`}
+            onClick={() => { props.onSetEditorStyle('code'); props.onSetMode('edit') }}
+            disabled={!props.hasDoc}
+            role="tab"
+            aria-selected={viewActive('edit') && props.editorStyle === 'code'}
+            title={t('toolbar.codeEditor')}
+            aria-label={t('toolbar.codeEditor')}
+          >
+            <IconCode width={17} height={17} />
           </button>
           <button
             className={`tbtn ${props.exportOpen ? 'tbtn--active' : ''}`}
@@ -357,11 +371,23 @@ export const TopBar = memo(function TopBar(props: TopBarProps): JSX.Element {
           >
             {props.theme === 'dark' ? <IconSun /> : <IconMoon />}
           </button>
+        </div>
 
+        <div className="tgroup tgroup--app">
           <SettingsButton
             active={props.settingsOpen}
             onClick={props.onOpenSettings}
           />
+
+          <button
+            className="iconbtn"
+            type="button"
+            onClick={props.onOpenPalette}
+            title={t('toolbar.commandPalette')}
+            aria-label={t('toolbar.commandPalette')}
+          >
+            <IconCommand />
+          </button>
 
           <button
             className={`iconbtn ${props.aboutOpen ? 'iconbtn--active' : ''}`}

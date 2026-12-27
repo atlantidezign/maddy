@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
 import { IconSettings, IconX } from './icons'
+import { ShortcutsEditor } from './ShortcutsEditor'
 import { PREVIEW_WIDTH_MAX, PREVIEW_WIDTH_MIN, PREVIEW_WIDTH_STEP, type Language, type Settings } from '@/shared'
 
 interface SettingsDialogProps {
   settings: Settings
   onClose: () => void
   onChange: (patch: Partial<Settings>) => void
+  initialTab?: 'general' | 'preview' | 'editor' | 'shortcuts'
 }
 
 const FONT_FAMILIES = [
@@ -23,95 +25,11 @@ const PREVIEW_WIDTHS = Array.from(
   (_, i) => PREVIEW_WIDTH_MIN + i * PREVIEW_WIDTH_STEP
 )
 
-interface ShortcutItem {
-  action: string
-  keys: readonly string[]
-  /** A second chord that performs the same action, shown alongside the primary one. */
-  altKeys?: readonly string[]
-}
-
-interface ShortcutSection {
-  key: string
-  items: readonly ShortcutItem[]
-}
-
-const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
-  {
-    key: 'file',
-    items: [
-      { action: 'newDocument', keys: ['Ctrl', 'N'] },
-      { action: 'open', keys: ['Ctrl', 'O'] },
-      { action: 'save', keys: ['Ctrl', 'S'] },
-      { action: 'saveAs', keys: ['Ctrl', 'Shift', 'S'] },
-      { action: 'closeTab', keys: ['Ctrl', 'W'] },
-      { action: 'quit', keys: ['Ctrl', 'Q'] }
-    ]
-  },
-  {
-    key: 'search',
-    items: [
-      { action: 'search', keys: ['Ctrl', 'F'] },
-      { action: 'replace', keys: ['Ctrl', 'H'] },
-      { action: 'findNext', keys: ['F3'], altKeys: ['Ctrl', 'G'] },
-      { action: 'findPrevious', keys: ['Shift', 'F3'], altKeys: ['Ctrl', 'Shift', 'G'] }
-    ]
-  },
-  {
-    key: 'view',
-    items: [
-      { action: 'toggleEdit', keys: ['Ctrl', 'E'] },
-      { action: 'toggleSplit', keys: ['Ctrl', '\\'] },
-      { action: 'export', keys: ['Ctrl', 'Shift', 'E'] },
-      { action: 'settings', keys: ['Ctrl', ','] },
-      { action: 'fullscreen', keys: ['F11'] },
-      { action: 'closePanel', keys: ['Esc'] }
-    ]
-  },
-  {
-    key: 'font',
-    items: [
-      { action: 'increaseFont', keys: ['Ctrl', '+'] },
-      { action: 'increaseFontAlt', keys: ['Ctrl', '='] },
-      { action: 'decreaseFont', keys: ['Ctrl', '-'] },
-      { action: 'resetFont', keys: ['Ctrl', '0'] }
-    ]
-  },
-  {
-    key: 'tabs',
-    items: [
-      { action: 'nextTab', keys: ['Ctrl', 'Tab'] },
-      { action: 'previousTab', keys: ['Ctrl', 'Shift', 'Tab'] }
-    ]
-  },
-  {
-    key: 'editor',
-    items: [
-      { action: 'bold', keys: ['Ctrl', 'B'] },
-      { action: 'italic', keys: ['Ctrl', 'I'] },
-      { action: 'link', keys: ['Ctrl', 'K'] },
-      { action: 'list', keys: ['Ctrl', 'L'] },
-      { action: 'checklist', keys: ['Ctrl', 'Shift', 'L'] },
-      { action: 'codeBlock', keys: ['Ctrl', 'Shift', 'K'] },
-      { action: 'indent', keys: ['Tab'] },
-      { action: 'outdent', keys: ['Shift', 'Tab'] },
-      { action: 'exitFocus', keys: ['Ctrl', 'M'] }
-    ]
-  }
-]
-
 type SettingsTab = 'general' | 'preview' | 'editor' | 'shortcuts'
 
-// The app's own keydown handler already treats Cmd as the primary modifier on macOS
-// (`event.ctrlKey || event.metaKey`), so the shortcut list must not print "Ctrl" there too.
-const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.userAgent)
-
-function platformKeyLabel(key: string): string {
-  return isMac && key === 'Ctrl' ? '⌘' : key
-}
-
-export function SettingsDialog({ settings, onClose, onChange }: SettingsDialogProps): JSX.Element {
+export function SettingsDialog({ settings, onClose, onChange, initialTab = 'general' }: SettingsDialogProps): JSX.Element {
   const { t } = useTranslation()
-  const [activeTab, setActiveTab] = useState<SettingsTab>('general')
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab)
 
   return (
     <section className="export-dialog settings-dialog" aria-label={t('settingsDialog.title')}>
@@ -273,47 +191,62 @@ export function SettingsDialog({ settings, onClose, onChange }: SettingsDialogPr
                   }}
                 />
               </label>
+
+              {([
+                ['spellcheck', 'settingsDialog.spellcheck'],
+                ['focusMode', 'settingsDialog.focusMode'],
+                ['typewriterMode', 'settingsDialog.typewriterMode'],
+                ['outlineMinimap', 'settingsDialog.outlineMinimap']
+              ] as const).map(([key, label]) => (
+                <label className="settings-field" key={key}>
+                  <span className="settings-field__label">{t(label)}</span>
+                  <input
+                    className="settings-checkbox"
+                    type="checkbox"
+                    checked={settings[key]}
+                    onChange={(e) => onChange({ [key]: e.currentTarget.checked })}
+                  />
+                </label>
+              ))}
+
+              <label className="settings-field">
+                <span className="settings-field__label">{t('settingsDialog.spellcheckLanguage')}</span>
+                <select
+                  className="input settings-field__control"
+                  value={settings.spellcheckLanguage}
+                  onChange={(e) => onChange({ spellcheckLanguage: e.target.value })}
+                >
+                  <option value="">{t('settingsDialog.spellcheckSameAsUi')}</option>
+                  {LANGUAGES.map((language) => (
+                    <option key={language.code} value={language.code}>
+                      {language.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="settings-field">
+                <span className="settings-field__label">{t('settingsDialog.attachmentsDir')}</span>
+                <input
+                  className="input settings-field__control"
+                  type="text"
+                  maxLength={120}
+                  defaultValue={settings.attachmentsDir}
+                  onBlur={(e) => {
+                    const value = e.currentTarget.value.trim()
+                    // Same rule as the backend: a plain relative folder that stays beside the document.
+                    const valid = value !== '' && !/^[\\/]/.test(value) && !value.includes(':') && value.split(/[\\/]/).every((part) => part !== '' && part !== '.' && part !== '..')
+                    if (!valid) e.currentTarget.value = settings.attachmentsDir
+                    else if (value !== settings.attachmentsDir) onChange({ attachmentsDir: value })
+                  }}
+                />
+              </label>
             </div>
           </section>
         )}
 
         {activeTab === 'shortcuts' && (
-          <div className="settings-shortcuts" aria-label={t('settingsDialog.shortcuts')}>
-            {SHORTCUT_SECTIONS.map((section) => (
-              <section className="settings-section" key={section.key}>
-                <h3 className="settings-section__heading">
-                  {t(`settingsDialog.shortcutSections.${section.key}`)}
-                </h3>
-
-                <div className="settings-shortcut-list">
-                  {section.items.map((item) => (
-                    <div className="settings-shortcut" key={item.action}>
-                      <span className="settings-shortcut__label">
-                        {t(`settingsDialog.shortcutActions.${item.action}`)}
-                      </span>
-                      <span className="settings-shortcut__keys">
-                        {item.keys.map((key) => (
-                          <kbd className="settings-shortcut__key" key={key}>
-                            {platformKeyLabel(key)}
-                          </kbd>
-                        ))}
-                        {item.altKeys && (
-                          <>
-                            <span className="settings-shortcut__key-or">{t('settingsDialog.shortcutOr')}</span>
-                            {item.altKeys.map((key) => (
-                              <kbd className="settings-shortcut__key" key={key}>
-                                {platformKeyLabel(key)}
-                              </kbd>
-                            ))}
-                          </>
-                        )}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
+          <ShortcutsEditor overrides={settings.shortcuts} onChange={(shortcuts) => onChange({ shortcuts })} />
         )}
       </div>
     </section>

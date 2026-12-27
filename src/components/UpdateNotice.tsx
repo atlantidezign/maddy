@@ -33,7 +33,7 @@ export function UpdateNotice({ state, onDismiss, onRetry }: UpdateNoticeProps): 
         <span className="update-notice__body">{body}</span>
         <div className="update-notice__actions">
           {state.status === 'available' && (
-            <a className="btn btn--primary" href={RELEASES_URL} target="_blank" rel="noreferrer">
+            <a className="btn btn--primary" href={state.url ?? RELEASES_URL} target="_blank" rel="noreferrer">
               <IconDownload aria-hidden="true" />
               {t('update.openReleases')}
             </a>

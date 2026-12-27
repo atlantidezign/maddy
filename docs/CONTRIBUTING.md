@@ -1,6 +1,6 @@
 # Contributing to Maddy
 
-Thanks for your interest in Maddy, the insanely fast Markdown editor. Bug reports, ideas and pull requests are welcome.
+Thanks for your interest in Maddy, the insanely fast (and useful) Markdown editor. Bug reports, ideas and pull requests are welcome.
 
 ## Before you start
 
@@ -13,10 +13,10 @@ Requirements: Node.js 20.19+, a stable Rust toolchain, and the [Tauri 2 prerequi
 
 ```bash
 npm install
-npm run tauri:dev      # or run.cmd / ./run.sh
+npm run tauri:dev      # or run.cmd on Windows
 ```
 
-Build the installers for the current platform with `npm run tauri build` (or `build.cmd` / `./build.sh`).
+Build the installers for the current platform with `npm run tauri build` (or `build.cmd` on Windows).
 
 ## Checks
 
@@ -41,4 +41,4 @@ The end-to-end scenario (real WebView, Linux, needs `xvfb`) is `tests/e2e/run.sh
 2. Make the change with tests; run `npm run verify`.
 3. Describe what changed and why, and mention the platforms you tested on.
 
-By contributing you agree that your contribution is released under the project's [MIT license](LICENSE).
+By contributing you agree that your contribution is released under the project's [MIT license](../LICENSE).

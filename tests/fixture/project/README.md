@@ -10,7 +10,7 @@
 
 ![Capy](assets/skin/capy/head.png)
 
-![Sottocartella](./assets/skin/capy/head.png)
+![Subfolder](./assets/skin/capy/head.png)
 
 ![Logo](../shared/logo.png)
 
@@ -24,13 +24,13 @@
 
 <img src="assets\skin\capy\head.png" width="40" alt="backslashes">
 
-![Mancante](assets/does-not-exist.png)
+![Missing](assets/does-not-exist.png)
 
-![Remota](https://example.invalid/remote.png)
+![Remote](https://example.invalid/remote.png)
 
 <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="data" width="20">
 
-![Assoluto non consentito](/etc/hostname.png)
+![Absolute path not allowed](/etc/hostname.png)
 
 <img src="../../../../../../../../../../../etc/passwd" alt="traversal">
 

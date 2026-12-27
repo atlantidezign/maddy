@@ -47,7 +47,10 @@
     "resizeSplit": "調整窗格大小",
     "settings": "設定",
     "about": "關於",
-    "language": "語言"
+    "language": "語言",
+    "commandPalette": "命令面板",
+    "visualEditor": "視覺化編輯器",
+    "codeEditor": "程式碼編輯器（Markdown 原始碼）"
   },
   "sidebar": {
     "outline": "大綱",
@@ -63,7 +66,10 @@
     "guide": "Markdown 指南",
     "lineCount": "行數：{{count}}",
     "tokenCount": "Token 數：{{count}}",
-    "wordCount": "字數：{{count}}"
+    "wordCount": "字數：{{count}}",
+    "charCount": "字元數：{{count}}",
+    "readingTime": "約 {{count}} 分鐘閱讀",
+    "selection": "已選：{{words}} 字詞，{{characters}} 字元"
   },
   "preview": {
     "copyCode": "複製程式碼",
@@ -99,7 +105,8 @@
     "zoomLevel": "縮放：{{value}}%",
     "minimap": "圖表縮圖",
     "exportDiagramPng": "匯出圖表為 PNG",
-    "diagramExportFailed": "無法將圖表匯出為 PNG"
+    "diagramExportFailed": "無法將圖表匯出為 PNG",
+    "resizeImage": "拖曳以調整圖片大小"
   },
   "welcome": {
     "tagline": "輕量簡潔的 Markdown 閱讀器",
@@ -187,7 +194,14 @@
       "indent": "增加縮排",
       "outdent": "減少縮排",
       "exitFocus": "離開編輯器焦點"
-    }
+    },
+    "spellcheck": "編輯器中的拼字檢查",
+    "focusMode": "專注模式（淡化其他段落）",
+    "typewriterMode": "打字機模式（保持目前行置中）",
+    "attachmentsDir": "貼上與拖入圖片的資料夾（位於文件旁）",
+    "outlineMinimap": "在編輯器邊緣顯示大綱迷你地圖",
+    "spellcheckLanguage": "拼字檢查語言",
+    "spellcheckSameAsUi": "與介面相同"
   },
   "aboutDialog": {
     "title": "關於",
@@ -203,11 +217,15 @@
     "updateChecking": "正在檢查 GitHub Releases…",
     "updateCurrent": "Maddy {{version}} 已是最新版本。",
     "updateAvailable": "Maddy {{version}} 有更新版本可用。",
-    "updateFailed": "無法檢查更新項目。再試一次。",
+    "updateFailed": "無法檢查更新。{{error}}",
     "updateUnsupported": "此版本不支援檢查更新項目。",
     "openReleases": "更新",
     "whyNameTitle": "為什麼叫 Maddy?",
-    "whyNameBody": "Maddy 源於對一款快速、強大的桌面 Markdown 編輯器的需求，它還要能妥善處理圖片，包括以相對路徑引用的圖片。"
+    "whyNameBody": "Maddy 源於對一款快速、強大的桌面 Markdown 編輯器的需求，它還要能妥善處理圖片，包括以相對路徑引用的圖片。",
+    "manualBody": "一步步了解如何使用 Maddy。",
+    "manualOpen": "開啟使用手冊",
+    "updateNone": "Maddy {{version}} 是目前版本：尚未發布任何版本。",
+    "updateOffline": "無法連線到 GitHub。請檢查網路後重試。"
   },
   "update": {
     "availableTitle": "有新版本可用",
@@ -261,6 +279,248 @@
     "replaceNeedsSearch": "請先輸入搜尋字詞。",
     "replaceNone": "找不到符合項目。",
     "replaceOneSuccess": "已取代 {{count}} 個符合項目。",
-    "replaceAllSuccess": "已取代 {{count}} 個符合項目。"
+    "replaceAllSuccess": "已取代 {{count}} 個符合項目。",
+    "copiedMarkdown": "已複製為 Markdown",
+    "copiedHtml": "已複製為 HTML",
+    "copiedText": "已複製為純文字",
+    "copyFailed": "無法複製：{{error}}",
+    "notInTable": "請先將游標放在 Markdown 表格內。",
+    "editorOnly": "請切換到編輯器以使用此命令。",
+    "zenHint": "禪模式：按 Esc 退出",
+    "imageNeedsEditor": "請在編輯器中開啟文件以新增圖片。",
+    "imageNeedsSave": "請先儲存文件：圖片會存放在其旁邊的資料夾中。",
+    "imageFailed": "無法新增圖片：{{error}}",
+    "imageAdded": "已將 {{count}} 張圖片儲存到「{{dir}}」",
+    "noImageOnLine": "目前這一行沒有圖片。",
+    "imageResizeUnavailable": "無法將此圖片與原始文字對應。請使用命令面板中的圖片寬度命令。",
+    "frontMatterExists": "此文件已有 Front Matter。"
+  },
+  "externalChange": {
+    "modifiedTitle": "檔案已在磁碟上被修改",
+    "modifiedBody": "「{{name}}」已被其他程式修改，而這裡有未儲存的變更。您想怎麼做?",
+    "conflictBody": "「{{name}}」在您開啟後已在磁碟上變更。現在儲存可能會覆寫這些變更。",
+    "deletedTitle": "檔案已不存在",
+    "deletedBody": "「{{name}}」已在 Maddy 之外被刪除或移動。您未儲存的版本仍保持開啟。",
+    "reload": "從磁碟重新載入",
+    "saveAs": "另存新檔…",
+    "overwrite": "覆寫",
+    "keepMine": "保留我的版本",
+    "reloaded": "「{{name}}」已在磁碟上變更，並已重新載入。",
+    "deletedNotice": "「{{name}}」在磁碟上已不存在。",
+    "showDiff": "顯示差異",
+    "hideDiff": "隱藏差異",
+    "diffLegend": "「-」僅在 Maddy 中，「+」僅在磁碟上",
+    "diffLoading": "正在讀取檔案…",
+    "diffTooLarge": "差異過大，無法在此顯示。",
+    "diffUnavailable": "無法讀取磁碟上的檔案。",
+    "diffNone": "沒有行差異。"
+  },
+  "formatToolbar": {
+    "label": "格式"
+  },
+  "palette": {
+    "title": "命令面板",
+    "placeholder": "輸入命令…",
+    "empty": "沒有符合的命令"
+  },
+  "shortcuts": {
+    "hint": "點擊快速鍵，然後按下新的按鍵。Backspace 可移除。",
+    "recording": "請按下新的按鍵；Esc 取消，Backspace 移除。",
+    "press": "請按鍵…",
+    "none": "無",
+    "reset": "重設",
+    "resetAll": "全部重設",
+    "needsModifier": "請使用 Ctrl/Cmd 加按鍵，或功能鍵。",
+    "conflict": "已被占用：{{command}}"
+  },
+  "commandGroups": {
+    "file": "檔案",
+    "view": "檢視",
+    "edit": "編輯",
+    "format": "格式",
+    "table": "表格",
+    "tools": "工具",
+    "app": "應用程式"
+  },
+  "commands": {
+    "file": {
+      "new": "新增文件",
+      "open": "開啟…",
+      "save": "儲存",
+      "saveAs": "另存新檔…",
+      "close": "關閉分頁",
+      "exportPdf": "匯出為 PDF",
+      "exportHtml": "匯出為 HTML",
+      "exportPng": "匯出為 PNG",
+      "quit": "結束"
+    },
+    "doc": {
+      "next": "下一個分頁",
+      "prev": "上一個分頁"
+    },
+    "view": {
+      "toggleMode": "切換預覽 / 編輯器",
+      "toggleSplit": "切換分割檢視",
+      "toggleOutline": "切換大綱",
+      "fullscreen": "切換全螢幕",
+      "zen": "切換禪模式",
+      "focusMode": "切換專注模式",
+      "typewriterMode": "切換打字機模式",
+      "zoomIn": "放大字型",
+      "zoomOut": "縮小字型",
+      "zoomReset": "重設字型大小",
+      "toggleTheme": "切換預覽主題",
+      "visualEditor": "視覺化編輯器",
+      "codeEditor": "程式碼編輯器",
+      "presentation": "簡報模式"
+    },
+    "edit": {
+      "find": "尋找",
+      "replace": "取代",
+      "findNext": "尋找下一個",
+      "findPrevious": "尋找上一個",
+      "copyMarkdown": "複製為 Markdown",
+      "copyHtml": "複製為 HTML",
+      "copyText": "複製為純文字"
+    },
+    "format": {
+      "bold": "粗體",
+      "italic": "斜體",
+      "strike": "刪除線",
+      "inlineCode": "行內程式碼",
+      "link": "連結",
+      "image": "圖片",
+      "heading1": "標題 1",
+      "heading2": "標題 2",
+      "heading3": "標題 3",
+      "bulletList": "項目符號清單",
+      "numberedList": "編號清單",
+      "taskList": "工作清單",
+      "quote": "引用",
+      "codeBlock": "程式碼區塊",
+      "rule": "分隔線",
+      "frontMatter": "插入 Front Matter (YAML)"
+    },
+    "table": {
+      "insert": "插入表格",
+      "rowAbove": "在上方插入列",
+      "rowBelow": "在下方插入列",
+      "columnLeft": "在左側插入欄",
+      "columnRight": "在右側插入欄",
+      "deleteRow": "刪除列",
+      "deleteColumn": "刪除欄",
+      "alignLeft": "欄靠左對齊",
+      "alignCenter": "欄置中對齊",
+      "alignRight": "欄靠右對齊",
+      "format": "整理表格"
+    },
+    "app": {
+      "palette": "命令面板",
+      "shortcuts": "鍵盤快速鍵",
+      "settings": "設定",
+      "about": "關於 Maddy"
+    },
+    "image": {
+      "width25": "圖片寬度 25%",
+      "width50": "圖片寬度 50%",
+      "width75": "圖片寬度 75%",
+      "widthReset": "圖片：原始大小"
+    },
+    "nav": {
+      "back": "返回上一個文件",
+      "forward": "前進到下一個文件"
+    },
+    "attachments": {
+      "clean": "刪除未使用的附件…"
+    }
+  },
+  "outline": {
+    "minimap": "大綱迷你地圖"
+  },
+  "presentation": {
+    "hint": "← → 切換，N 備註，T 主題，X 轉場，Esc 離開",
+    "noSlides": "沒有可簡報的內容：文件為空。",
+    "close": "離開簡報",
+    "notes": "講者備註",
+    "noNotes": "此投影片沒有備註。以 HTML 註解新增：notes: …"
+  },
+  "visual": {
+    "addBlock": "在下方新增區塊",
+    "removeBlock": "刪除此區塊",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "empty": "文件為空。請新增第一個區塊：",
+    "done": "完成",
+    "cancel": "取消",
+    "language": "語言",
+    "sourceHint": "以原始碼方式編輯，確保意義不變",
+    "kind": {
+      "html": "HTML",
+      "mermaid": "Mermaid 圖表",
+      "math": "公式",
+      "code": "程式碼",
+      "table": "表格",
+      "frontmatter": "Front Matter (YAML)",
+      "tasks": "工作清單",
+      "other": "定義",
+      "markdown": "Markdown"
+    },
+    "tool": {
+      "bold": "粗體",
+      "italic": "斜體",
+      "strike": "刪除線",
+      "code": "行內程式碼",
+      "link": "連結",
+      "linkApply": "套用",
+      "paragraph": "段落",
+      "h1": "標題 1",
+      "h2": "標題 2",
+      "h3": "標題 3",
+      "bullet": "項目符號清單",
+      "ordered": "編號清單",
+      "quote": "引用"
+    },
+    "table": {
+      "addRow": "+ 列",
+      "addColumn": "+ 欄",
+      "deleteRow": "− 列",
+      "deleteColumn": "− 欄"
+    },
+    "insert": {
+      "paragraph": "文字",
+      "heading1": "標題 1",
+      "heading2": "標題 2",
+      "heading3": "標題 3",
+      "bullet": "項目符號清單",
+      "ordered": "編號清單",
+      "tasks": "工作清單",
+      "quote": "引用",
+      "table": "表格",
+      "code": "程式碼區塊",
+      "mermaid": "Mermaid 圖表",
+      "math": "公式",
+      "rule": "分隔線",
+      "html": "HTML 區塊",
+      "image": "圖片"
+    },
+    "frontMatter": {
+      "key": "欄位",
+      "value": "值",
+      "add": "新增欄位",
+      "remove": "移除欄位",
+      "list": "值清單（每行一個）",
+      "listHint": "每行一項",
+      "source": "以原始碼編輯"
+    }
+  },
+  "attachments": {
+    "title": "未使用的附件",
+    "body": "「{{folder}}」中的這些圖片未在本文件中使用。請選擇要刪除的。",
+    "note": "僅檢查了本文件：其他文件可能仍在使用這些檔案。刪除後無法復原。",
+    "delete": "刪除所選的 {{count}} 個",
+    "needsFile": "請先將文件儲存為檔案：附件位於它旁邊。",
+    "none": "「{{folder}}」中沒有未使用的圖片。",
+    "deleted": "已刪除 {{count}} 個檔案。",
+    "failed": "附件：{{error}}"
   }
 }

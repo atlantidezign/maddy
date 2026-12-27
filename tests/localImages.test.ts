@@ -78,10 +78,10 @@ describe('Markdown images and raw HTML images share one resolution path', () => 
   it('keeps authored references exactly, for every shape listed in the specification', () => {
     const host = render(
       [
-        '![Locale](assets/img.png)',
-        '![Sottocartella](./assets/img.png)',
-        '![Cartella superiore](../shared/img.png)',
-        '![Due livelli sopra](../../images/img.png)',
+        '![Local](assets/img.png)',
+        '![Subfolder](./assets/img.png)',
+        '![Parent folder](../shared/img.png)',
+        '![Two levels up](../../images/img.png)',
         '![spazi](../images/foto%20con%20spazi.jpg)',
         '<img src="../images/foto con spazi.jpg" alt="raw">',
         '<img src="assets\\win\\img.png" alt="win">',

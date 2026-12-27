@@ -47,7 +47,10 @@
     "resizeSplit": "Redimensionar os painéis",
     "settings": "Configurações",
     "about": "Sobre",
-    "language": "Idioma"
+    "language": "Idioma",
+    "commandPalette": "Paleta de comandos",
+    "visualEditor": "Editor visual",
+    "codeEditor": "Editor de código (fonte Markdown)"
   },
   "sidebar": {
     "outline": "Sumário",
@@ -63,7 +66,10 @@
     "guide": "Guia de Markdown",
     "lineCount": "Linhas: {{count}}",
     "tokenCount": "Tokens: {{count}}",
-    "wordCount": "Palavras: {{count}}"
+    "wordCount": "Palavras: {{count}}",
+    "charCount": "Caracteres: {{count}}",
+    "readingTime": "~{{count}} min de leitura",
+    "selection": "Seleção: {{words}} palavras, {{characters}} caracteres"
   },
   "preview": {
     "copyCode": "Copiar código",
@@ -99,7 +105,8 @@
     "zoomLevel": "Zoom: {{value}}%",
     "minimap": "Minimapa do diagrama",
     "exportDiagramPng": "Exportar diagrama como PNG",
-    "diagramExportFailed": "Não foi possível exportar o diagrama como PNG"
+    "diagramExportFailed": "Não foi possível exportar o diagrama como PNG",
+    "resizeImage": "Arraste para redimensionar a imagem"
   },
   "welcome": {
     "tagline": "Um leitor de Markdown leve e simples",
@@ -187,7 +194,14 @@
       "indent": "Aumentar recuo",
       "outdent": "Diminuir recuo",
       "exitFocus": "Sair do foco do editor"
-    }
+    },
+    "spellcheck": "Verificação ortográfica no editor",
+    "focusMode": "Modo foco (esmaecer outros parágrafos)",
+    "typewriterMode": "Modo máquina de escrever (linha centralizada)",
+    "attachmentsDir": "Pasta para imagens coladas ou soltas (ao lado do documento)",
+    "outlineMinimap": "Minimapa da estrutura na borda do editor",
+    "spellcheckLanguage": "Idioma do corretor",
+    "spellcheckSameAsUi": "Igual à interface"
   },
   "aboutDialog": {
     "title": "Sobre",
@@ -203,11 +217,15 @@
     "updateChecking": "Consultando GitHub Releases...",
     "updateCurrent": "Maddy {{version}} está atualizado.",
     "updateAvailable": "Maddy {{version}} está disponível.",
-    "updateFailed": "Não foi possível procurar atualizações. Tente novamente.",
+    "updateFailed": "Não foi possível verificar atualizações. {{error}}",
     "updateUnsupported": "A verificação de atualizações não está disponível nesta versão do pacote.",
     "openReleases": "Atualizar",
     "whyNameTitle": "Por que Maddy?",
-    "whyNameBody": "O Maddy nasceu da necessidade de um editor de Markdown para desktop rápido, poderoso e que também lide bem com imagens, inclusive as referenciadas por caminhos relativos."
+    "whyNameBody": "O Maddy nasceu da necessidade de um editor de Markdown para desktop rápido, poderoso e que também lide bem com imagens, inclusive as referenciadas por caminhos relativos.",
+    "manualBody": "Como usar o Maddy, passo a passo.",
+    "manualOpen": "Abrir manual do usuário",
+    "updateNone": "Maddy {{version}} é a versão atual: nenhuma versão foi publicada ainda.",
+    "updateOffline": "Não foi possível acessar o GitHub. Verifique sua conexão e tente novamente."
   },
   "update": {
     "availableTitle": "Nova versão disponível",
@@ -261,6 +279,248 @@
     "replaceNeedsSearch": "Digite um termo para buscar.",
     "replaceNone": "Nenhuma ocorrência encontrada.",
     "replaceOneSuccess": "{{count}} ocorrência substituída.",
-    "replaceAllSuccess": "{{count}} ocorrências substituídas."
+    "replaceAllSuccess": "{{count}} ocorrências substituídas.",
+    "copiedMarkdown": "Copiado como Markdown",
+    "copiedHtml": "Copiado como HTML",
+    "copiedText": "Copiado como texto simples",
+    "copyFailed": "Não foi possível copiar: {{error}}",
+    "notInTable": "Coloque primeiro o cursor dentro de uma tabela Markdown.",
+    "editorOnly": "Mude para o editor para usar este comando.",
+    "zenHint": "Modo Zen: pressione Esc para sair",
+    "imageNeedsEditor": "Abra um documento no editor para adicionar imagens.",
+    "imageNeedsSave": "Salve o documento primeiro: as imagens são guardadas numa pasta ao lado dele.",
+    "imageFailed": "Não foi possível adicionar a imagem: {{error}}",
+    "imageAdded": "{{count}} imagem(ns) salva(s) em “{{dir}}”",
+    "noImageOnLine": "Nenhuma imagem na linha atual.",
+    "imageResizeUnavailable": "Não consigo associar esta imagem ao código-fonte aqui. Use os comandos de largura de imagem da paleta.",
+    "frontMatterExists": "Este documento já tem front matter."
+  },
+  "externalChange": {
+    "modifiedTitle": "Arquivo alterado no disco",
+    "modifiedBody": "“{{name}}” foi modificado por outro programa e você tem alterações não salvas aqui. O que deseja fazer?",
+    "conflictBody": "“{{name}}” mudou no disco desde que você o abriu. Salvar agora pode sobrescrever essas alterações.",
+    "deletedTitle": "O arquivo não existe mais",
+    "deletedBody": "“{{name}}” foi excluído ou movido fora do Maddy. Sua versão não salva continua aberta.",
+    "reload": "Recarregar do disco",
+    "saveAs": "Salvar como…",
+    "overwrite": "Sobrescrever",
+    "keepMine": "Manter minha versão",
+    "reloaded": "“{{name}}” mudou no disco e foi recarregado.",
+    "deletedNotice": "“{{name}}” não existe mais no disco.",
+    "showDiff": "Mostrar diferenças",
+    "hideDiff": "Ocultar diferenças",
+    "diffLegend": "“-” só no Maddy, “+” só no disco",
+    "diffLoading": "Lendo o arquivo…",
+    "diffTooLarge": "As diferenças são grandes demais para exibir aqui.",
+    "diffUnavailable": "Não foi possível ler o arquivo no disco.",
+    "diffNone": "Sem diferenças de linhas."
+  },
+  "formatToolbar": {
+    "label": "Formatação"
+  },
+  "palette": {
+    "title": "Paleta de comandos",
+    "placeholder": "Digite um comando…",
+    "empty": "Nenhum comando correspondente"
+  },
+  "shortcuts": {
+    "hint": "Clique em um atalho e pressione as novas teclas. Backspace o remove.",
+    "recording": "Pressione as novas teclas, Esc cancela, Backspace remove.",
+    "press": "Pressione as teclas…",
+    "none": "Nenhum",
+    "reset": "Redefinir",
+    "resetAll": "Redefinir todos",
+    "needsModifier": "Use Ctrl/Cmd com uma tecla, ou uma tecla de função.",
+    "conflict": "Já usado por: {{command}}"
+  },
+  "commandGroups": {
+    "file": "Arquivo",
+    "view": "Exibir",
+    "edit": "Editar",
+    "format": "Formato",
+    "table": "Tabela",
+    "tools": "Ferramentas",
+    "app": "App"
+  },
+  "commands": {
+    "file": {
+      "new": "Novo documento",
+      "open": "Abrir…",
+      "save": "Salvar",
+      "saveAs": "Salvar como…",
+      "close": "Fechar aba",
+      "exportPdf": "Exportar como PDF",
+      "exportHtml": "Exportar como HTML",
+      "exportPng": "Exportar como PNG",
+      "quit": "Sair"
+    },
+    "doc": {
+      "next": "Próxima aba",
+      "prev": "Aba anterior"
+    },
+    "view": {
+      "toggleMode": "Alternar prévia / editor",
+      "toggleSplit": "Alternar visualização dividida",
+      "toggleOutline": "Alternar estrutura de tópicos",
+      "fullscreen": "Tela cheia",
+      "zen": "Modo Zen",
+      "focusMode": "Modo foco",
+      "typewriterMode": "Modo máquina de escrever",
+      "zoomIn": "Aumentar fonte",
+      "zoomOut": "Diminuir fonte",
+      "zoomReset": "Redefinir fonte",
+      "toggleTheme": "Alternar tema da prévia",
+      "visualEditor": "Editor visual",
+      "codeEditor": "Editor de código",
+      "presentation": "Modo apresentação"
+    },
+    "edit": {
+      "find": "Localizar",
+      "replace": "Substituir",
+      "findNext": "Localizar próximo",
+      "findPrevious": "Localizar anterior",
+      "copyMarkdown": "Copiar como Markdown",
+      "copyHtml": "Copiar como HTML",
+      "copyText": "Copiar como texto simples"
+    },
+    "format": {
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "strike": "Tachado",
+      "inlineCode": "Código em linha",
+      "link": "Link",
+      "image": "Imagem",
+      "heading1": "Título 1",
+      "heading2": "Título 2",
+      "heading3": "Título 3",
+      "bulletList": "Lista com marcadores",
+      "numberedList": "Lista numerada",
+      "taskList": "Lista de tarefas",
+      "quote": "Citação",
+      "codeBlock": "Bloco de código",
+      "rule": "Linha horizontal",
+      "frontMatter": "Inserir front matter (YAML)"
+    },
+    "table": {
+      "insert": "Inserir tabela",
+      "rowAbove": "Inserir linha acima",
+      "rowBelow": "Inserir linha abaixo",
+      "columnLeft": "Inserir coluna à esquerda",
+      "columnRight": "Inserir coluna à direita",
+      "deleteRow": "Excluir linha",
+      "deleteColumn": "Excluir coluna",
+      "alignLeft": "Alinhar coluna à esquerda",
+      "alignCenter": "Centralizar coluna",
+      "alignRight": "Alinhar coluna à direita",
+      "format": "Formatar tabela"
+    },
+    "app": {
+      "palette": "Paleta de comandos",
+      "shortcuts": "Atalhos de teclado",
+      "settings": "Configurações",
+      "about": "Sobre o Maddy"
+    },
+    "image": {
+      "width25": "Largura da imagem 25%",
+      "width50": "Largura da imagem 50%",
+      "width75": "Largura da imagem 75%",
+      "widthReset": "Imagem: tamanho original"
+    },
+    "nav": {
+      "back": "Voltar ao documento anterior",
+      "forward": "Avançar ao próximo documento"
+    },
+    "attachments": {
+      "clean": "Excluir anexos não usados…"
+    }
+  },
+  "outline": {
+    "minimap": "Minimapa da estrutura"
+  },
+  "presentation": {
+    "hint": "← → mover, N notas, T tema, X transição, Esc sair",
+    "noSlides": "Nada para apresentar: o documento está vazio.",
+    "close": "Sair da apresentação",
+    "notes": "Notas do apresentador",
+    "noNotes": "Sem notas neste slide. Adicione com um comentário HTML: notes: …"
+  },
+  "visual": {
+    "addBlock": "Adicionar um bloco abaixo",
+    "removeBlock": "Excluir este bloco",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "empty": "Este documento está vazio. Adicione o primeiro bloco:",
+    "done": "Concluir",
+    "cancel": "Cancelar",
+    "language": "Linguagem",
+    "sourceHint": "Editado como fonte para nunca mudar seu significado",
+    "kind": {
+      "html": "HTML",
+      "mermaid": "Diagrama Mermaid",
+      "math": "Fórmula",
+      "code": "Código",
+      "table": "Tabela",
+      "frontmatter": "Front matter (YAML)",
+      "tasks": "Lista de tarefas",
+      "other": "Definições",
+      "markdown": "Markdown"
+    },
+    "tool": {
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "strike": "Tachado",
+      "code": "Código inline",
+      "link": "Link",
+      "linkApply": "Aplicar",
+      "paragraph": "Parágrafo",
+      "h1": "Título 1",
+      "h2": "Título 2",
+      "h3": "Título 3",
+      "bullet": "Lista com marcadores",
+      "ordered": "Lista numerada",
+      "quote": "Citação"
+    },
+    "table": {
+      "addRow": "+ Linha",
+      "addColumn": "+ Coluna",
+      "deleteRow": "− Linha",
+      "deleteColumn": "− Coluna"
+    },
+    "insert": {
+      "paragraph": "Texto",
+      "heading1": "Título 1",
+      "heading2": "Título 2",
+      "heading3": "Título 3",
+      "bullet": "Lista com marcadores",
+      "ordered": "Lista numerada",
+      "tasks": "Lista de tarefas",
+      "quote": "Citação",
+      "table": "Tabela",
+      "code": "Bloco de código",
+      "mermaid": "Diagrama Mermaid",
+      "math": "Fórmula",
+      "rule": "Divisor",
+      "html": "Bloco HTML",
+      "image": "Imagem"
+    },
+    "frontMatter": {
+      "key": "Campo",
+      "value": "Valor",
+      "add": "Adicionar campo",
+      "remove": "Remover campo",
+      "list": "Lista de valores (um por linha)",
+      "listHint": "Um item por linha",
+      "source": "Editar como fonte"
+    }
+  },
+  "attachments": {
+    "title": "Anexos não usados",
+    "body": "Estas imagens em “{{folder}}” não são citadas neste documento. Escolha quais excluir.",
+    "note": "Apenas este documento foi verificado: outros podem usar esses arquivos. Arquivos excluídos não podem ser recuperados.",
+    "delete": "Excluir {{count}} selecionados",
+    "needsFile": "Salve primeiro o documento em um arquivo: os anexos ficam ao lado.",
+    "none": "Nenhuma imagem sem uso em “{{folder}}”.",
+    "deleted": "{{count}} arquivos excluídos.",
+    "failed": "Anexos: {{error}}"
   }
 }

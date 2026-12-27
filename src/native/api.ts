@@ -2,6 +2,7 @@ import type {
   AutoSaveDraft,
   DiagramPngRequest,
   DocumentMetadata,
+  ExternalChange,
   DraftAppendResult,
   DraftEditPayload,
   DraftResult,
@@ -45,8 +46,19 @@ export interface RendererApi {
   cancelOpenMany(sessionId: string): Promise<void>
   readPath(filePath: string): Promise<OpenResult>
   openLocalPath(fileUrl: string): Promise<WriteResult>
+  /** Authorizes a relative link to another Markdown file so it can open in a tab. */
+  authorizeLinkedDocument(fileUrl: string): Promise<{ ok: boolean; path?: string; error?: string }>
+  /** Stores pasted image bytes in the attachments folder beside the document; resolves a document-relative reference. */
+  savePastedImage(docPath: string, dir: string, ext: string, name: string, bytes: Uint8Array): Promise<{ ok: boolean; reference?: string; error?: string }>
+  /** Copies a dropped image file into the attachments folder beside the document. */
+  listAttachments(docPath: string, dir: string): Promise<{ ok: boolean; files?: { name: string; size: number }[]; error?: string }>
+  deleteAttachments(docPath: string, dir: string, names: string[]): Promise<{ ok: boolean; removed?: number; error?: string }>
+  importImage(docPath: string, sourcePath: string, dir: string): Promise<{ ok: boolean; reference?: string; error?: string }>
   readSample(sampleName: string): Promise<OpenResult>
-  save(filePath: string, content: string): Promise<WriteResult>
+  /** `force` overwrites a file that changed on disk; without it a changed file yields `conflict`. */
+  save(filePath: string, content: string, force?: boolean): Promise<WriteResult>
+  checkExternalChanges(paths: string[]): Promise<ExternalChange[]>
+  acknowledgeExternalChange(path: string): Promise<void>
   saveAs(content: string, suggestedName?: string): Promise<WriteResult>
   exportAs(request: ExportRequest): Promise<WriteResult>
   cancelExport(): Promise<void>

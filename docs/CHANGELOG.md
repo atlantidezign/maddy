@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.1.0]
+
+Foundations, tools, images and links.
+
+### Added
+
+- Detection of external changes to open files, with a reload / keep / save-as dialog, and saves that refuse to overwrite a changed file without asking.
+- Central command registry: command palette (`Ctrl+Shift+P`) and customizable keyboard shortcuts.
+- Formatting toolbar and editor commands (headings, inline styles, lists, quotes, code blocks, links, images, rules).
+- Markdown table tools: insert, rows and columns, alignment, formatting, `Tab` navigation, spreadsheet paste.
+- Copy as Markdown, HTML or plain text; smart paste of rich text as Markdown.
+- Focus, typewriter and Zen modes; code folding; multi-cursor; optional spellcheck.
+- YAML front matter rendered as a collapsed block in the preview and exports.
+- Status bar: characters, reading time and selection size.
+- Images from the clipboard and from drag and drop are saved as files in a folder next to the document (default `assets`, configurable in Settings) and inserted with the correct relative reference. Existing names are never overwritten.
+- Image resize commands (25%, 50%, 75%, original size) that edit only the width and keep every other attribute; a Markdown image becomes an `<img>` tag with its alt and title preserved.
+- Relative links to other Markdown files open in a Maddy tab, with back and forward (`Alt+Left` / `Alt+Right` outside the editor, or the command palette).
+- The image viewer (zoom, pan, minimap) opens for any image in the preview.
+- **Visual editor**, a third way to edit next to Preview and the Code editor: the document is drawn like the viewer and split into blocks. Double-click a block to edit only that one; + inserts a block (paragraph, heading, list, task list, quote, table, code, Mermaid, formula, HTML, rule, front matter), − removes it and the arrows reorder it. Text blocks use a rich-text editor (bold, italic, strike, code, links, headings, lists, quote; reference links open as ordinary links); HTML, Mermaid, formulas, code, front matter and any text the rich editor could not reproduce faithfully open as clean source with a live preview; tables open as a grid with add/remove row and column and alignment. The Markdown file is the only model: untouched blocks, front matter, comments, reference definitions and footnotes stay byte for byte, and an edit rewrites only its own block. The editor button is now the Code editor (tag icon); Visual takes the pencil. New dependencies: ProseMirror packages (run `npm install`).
+- Visual editor completions: palette formatting commands (on the open block, or on the selected one), search highlights with navigation, Focus and Typewriter modes, and front matter as a key/value form (flat fields and lists; anything richer stays source).
+- **User manual** in English and Italian (other languages show the English one), opened from the About page.
+- Images: the resize handle also works from the Preview of a writable document (it switches to the Visual editor and applies the change); new palette command *Delete unused attachments…* with a list and a confirmation before anything is deleted (Rust `list_attachments` / `delete_attachments`, plain image file names only, inside the attachments folder).
+- **Update check** now works out of the box: it asks the GitHub releases of `atlantidezign/maddy` (only when you click *Check for updates*), and reports no release yet, offline, up to date or a new version with a link to its page. Before, it was disabled unless the build set `MADDY_RELEASES_REPO`, which is why About said updates were unavailable.
+- About: the blocks keep their height and the window scrolls, so the author box is never cut and the update check is always reachable.
+- `LICENSE` is in the repository root again so GitHub recognises it.
+- About: the window scrolls, so the update check is always reachable.
+- Visual editor: scrolling is synchronized with the split preview, formatting and table shortcuts work with the focus on the blocks (table commands act on the selected table: rows and columns at the end, alignment on every column), and the block list is memoized so long documents scroll smoothly.
+- Presentation: fade or slide transitions (`X`), speaker notes (`<!-- notes: … -->`, shown with `N`) and three themes (`T`).
+- Outline minimap also marks tables, code/diagram blocks and images.
+- The tagline is now "INSANELY FAST (AND USEFUL) MARKDOWN EDITOR".
+- Top bar: the view controls (outline, split, width, font size, theme) and the application controls (settings, commands, about) are now two separate groups.
+- Outline minimap along the editor edge.
+- Drag handle to resize an image in the split preview (writes a percentage width into the source).
+- Links to `file.md#heading` scroll to that heading after opening.
+- External changes dialog can show the differences between your text and the file on disk.
+- Spellcheck language can differ from the interface language.
+- Presentation mode (`F5`) splits the document into slides at `---` or at H1/H2 headings.
+- Command to insert a YAML front matter block.
+- Tests for the Visual editor round trip, image tools, slides, line diff and front matter insertion.
+
+### Fixed
+
+- The Markdown guide, like every document you open, now opens in the read-only preview (it used to open in the editor with a forced split view).
+
+- Rust, vitest and end-to-end tests for the attachment folder, the link authorization and the image tools.
+
+## [1.0.0]
+
+First release of Maddy, inspired by [Moji](https://github.com/alexishida/Moji) by Alex Ishida (MIT).
+
+### Added
+
+- Tauri 2 (Rust) desktop app with a React/TypeScript/Vite frontend.
+- Relative local images resolved against the directory of the open document, for Markdown `![](...)` **and** raw HTML `<img src>` (also inside tables), with any number of `../`, via the Tauri Asset Protocol with per-file runtime authorization.
+- HTML, PDF and PNG export produced in the WebView (PDF = one JPEG per page).
+- Violet visual identity, single-row icon-only toolbar, bundled Poppins font.
+- Rust unit tests, vitest tests, a real-WebView end-to-end scenario and a GitHub Actions workflow for Windows/macOS/Linux bundles.

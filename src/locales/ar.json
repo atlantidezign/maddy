@@ -47,7 +47,10 @@
     "resizeSplit": "تغيير حجم الأجزاء",
     "settings": "الإعدادات",
     "about": "حول",
-    "language": "اللغة"
+    "language": "اللغة",
+    "commandPalette": "لوحة الأوامر",
+    "visualEditor": "المحرر المرئي",
+    "codeEditor": "محرر الكود (مصدر Markdown)"
   },
   "sidebar": {
     "outline": "المخطط",
@@ -63,7 +66,10 @@
     "guide": "دليل Markdown",
     "lineCount": "الأسطر: {{count}}",
     "tokenCount": "الرموز: {{count}}",
-    "wordCount": "الكلمات: {{count}}"
+    "wordCount": "الكلمات: {{count}}",
+    "charCount": "الأحرف: {{count}}",
+    "readingTime": "~{{count}} دقيقة قراءة",
+    "selection": "المحدد: {{words}} كلمة، {{characters}} حرفًا"
   },
   "preview": {
     "copyCode": "نسخ الرمز",
@@ -99,7 +105,8 @@
     "zoomLevel": "التكبير: {{value}}%",
     "minimap": "خريطة مصغرة للمخطط",
     "exportDiagramPng": "تصدير المخطط كـ PNG",
-    "diagramExportFailed": "تعذر تصدير المخطط كـ PNG"
+    "diagramExportFailed": "تعذر تصدير المخطط كـ PNG",
+    "resizeImage": "اسحب لتغيير حجم الصورة"
   },
   "welcome": {
     "tagline": "قارئ Markdown خفيف وبسيط",
@@ -187,7 +194,14 @@
       "indent": "زيادة مسافة بادئة للسطر",
       "outdent": "تقليل مسافة بادئة للسطر",
       "exitFocus": "مغادرة تركيز المحرر"
-    }
+    },
+    "spellcheck": "التدقيق الإملائي في المحرر",
+    "focusMode": "وضع التركيز (تعتيم الفقرات الأخرى)",
+    "typewriterMode": "وضع الآلة الكاتبة (إبقاء السطر في المنتصف)",
+    "attachmentsDir": "مجلد الصور الملصقة والمُسقَطة (بجانب المستند)",
+    "outlineMinimap": "خريطة مصغرة للمخطط على حافة المحرر",
+    "spellcheckLanguage": "لغة التدقيق الإملائي",
+    "spellcheckSameAsUi": "مثل الواجهة"
   },
   "aboutDialog": {
     "title": "حول",
@@ -203,11 +217,15 @@
     "updateChecking": "جارٍ التحقق من إصدارات GitHub…",
     "updateCurrent": "Maddy {{version}} محدّث.",
     "updateAvailable": "Maddy {{version}} متاح.",
-    "updateFailed": "تعذر التحقق من التحديثات. حاول مرة أخرى.",
+    "updateFailed": "تعذّر التحقق من وجود تحديثات. {{error}}",
     "updateUnsupported": "التحقق من التحديثات غير متاح في هذه البنية.",
     "openReleases": "تحديث",
     "whyNameTitle": "لماذا Maddy؟",
-    "whyNameBody": "وُلد Maddy من الحاجة إلى محرر Markdown سريع وقوي لسطح المكتب يتعامل جيدًا مع الصور أيضًا، بما في ذلك الصور المشار إليها بمسارات نسبية."
+    "whyNameBody": "وُلد Maddy من الحاجة إلى محرر Markdown سريع وقوي لسطح المكتب يتعامل جيدًا مع الصور أيضًا، بما في ذلك الصور المشار إليها بمسارات نسبية.",
+    "manualBody": "كيفية استخدام Maddy خطوة بخطوة.",
+    "manualOpen": "فتح دليل المستخدم",
+    "updateNone": "Maddy {{version}} هو الإصدار الحالي: لم يُنشر أي إصدار بعد.",
+    "updateOffline": "تعذّر الوصول إلى GitHub. تحقق من الاتصال وحاول مرة أخرى."
   },
   "update": {
     "availableTitle": "إصدار جديد متاح",
@@ -261,6 +279,248 @@
     "replaceNeedsSearch": "أدخل مصطلح بحث أولاً.",
     "replaceNone": "لم يُعثر على مطابقات.",
     "replaceOneSuccess": "تم استبدال {{count}} مطابقة.",
-    "replaceAllSuccess": "تم استبدال {{count}} مطابقة."
+    "replaceAllSuccess": "تم استبدال {{count}} مطابقة.",
+    "copiedMarkdown": "تم النسخ بصيغة Markdown",
+    "copiedHtml": "تم النسخ بصيغة HTML",
+    "copiedText": "تم النسخ كنص عادي",
+    "copyFailed": "تعذّر النسخ: {{error}}",
+    "notInTable": "ضع المؤشر داخل جدول Markdown أولاً.",
+    "editorOnly": "انتقل إلى المحرر لاستخدام هذا الأمر.",
+    "zenHint": "وضع Zen: اضغط Esc للخروج",
+    "imageNeedsEditor": "افتح مستندًا في المحرر لإضافة الصور.",
+    "imageNeedsSave": "احفظ المستند أولًا: تُخزَّن الصور في مجلد بجانبه.",
+    "imageFailed": "تعذّرت إضافة الصورة: {{error}}",
+    "imageAdded": "تم حفظ {{count}} صورة في «{{dir}}»",
+    "noImageOnLine": "لا توجد صورة في السطر الحالي.",
+    "imageResizeUnavailable": "تعذّر ربط هذه الصورة بالنص المصدر هنا. استخدم أوامر عرض الصورة في اللوحة.",
+    "frontMatterExists": "يحتوي هذا المستند على front matter بالفعل."
+  },
+  "externalChange": {
+    "modifiedTitle": "تم تعديل الملف على القرص",
+    "modifiedBody": "تم تعديل «{{name}}» بواسطة برنامج آخر ولديك تغييرات غير محفوظة هنا. ماذا تريد أن تفعل؟",
+    "conflictBody": "تغيّر «{{name}}» على القرص منذ فتحته. قد يؤدي الحفظ الآن إلى الكتابة فوق تلك التغييرات.",
+    "deletedTitle": "لم يعد الملف موجودًا",
+    "deletedBody": "تم حذف «{{name}}» أو نقله خارج Maddy. لا تزال نسختك غير المحفوظة مفتوحة.",
+    "reload": "إعادة التحميل من القرص",
+    "saveAs": "حفظ باسم…",
+    "overwrite": "استبدال",
+    "keepMine": "الاحتفاظ بنسختي",
+    "reloaded": "تغيّر «{{name}}» على القرص وتمت إعادة تحميله.",
+    "deletedNotice": "لم يعد «{{name}}» موجودًا على القرص.",
+    "showDiff": "عرض الفروق",
+    "hideDiff": "إخفاء الفروق",
+    "diffLegend": "«-» في Maddy فقط، «+» على القرص فقط",
+    "diffLoading": "جارٍ قراءة الملف…",
+    "diffTooLarge": "الفروق كبيرة جدًا للعرض هنا.",
+    "diffUnavailable": "تعذّرت قراءة الملف على القرص.",
+    "diffNone": "لا توجد فروق في الأسطر."
+  },
+  "formatToolbar": {
+    "label": "التنسيق"
+  },
+  "palette": {
+    "title": "لوحة الأوامر",
+    "placeholder": "اكتب أمرًا…",
+    "empty": "لا يوجد أمر مطابق"
+  },
+  "shortcuts": {
+    "hint": "انقر على اختصار ثم اضغط المفاتيح الجديدة. Backspace يزيله.",
+    "recording": "اضغط المفاتيح الجديدة؛ Esc للإلغاء وBackspace للإزالة.",
+    "press": "اضغط المفاتيح…",
+    "none": "لا شيء",
+    "reset": "إعادة تعيين",
+    "resetAll": "إعادة تعيين الكل",
+    "needsModifier": "استخدم Ctrl/Cmd مع مفتاح، أو مفتاح وظيفي.",
+    "conflict": "مستخدم بالفعل في: {{command}}"
+  },
+  "commandGroups": {
+    "file": "ملف",
+    "view": "عرض",
+    "edit": "تحرير",
+    "format": "تنسيق",
+    "table": "جدول",
+    "tools": "أدوات",
+    "app": "التطبيق"
+  },
+  "commands": {
+    "file": {
+      "new": "مستند جديد",
+      "open": "فتح…",
+      "save": "حفظ",
+      "saveAs": "حفظ باسم…",
+      "close": "إغلاق التبويب",
+      "exportPdf": "تصدير بصيغة PDF",
+      "exportHtml": "تصدير بصيغة HTML",
+      "exportPng": "تصدير بصيغة PNG",
+      "quit": "إنهاء"
+    },
+    "doc": {
+      "next": "التبويب التالي",
+      "prev": "التبويب السابق"
+    },
+    "view": {
+      "toggleMode": "التبديل بين المعاينة والمحرر",
+      "toggleSplit": "تبديل العرض المقسم",
+      "toggleOutline": "تبديل المخطط",
+      "fullscreen": "تبديل ملء الشاشة",
+      "zen": "تبديل وضع Zen",
+      "focusMode": "تبديل وضع التركيز",
+      "typewriterMode": "تبديل وضع الآلة الكاتبة",
+      "zoomIn": "تكبير الخط",
+      "zoomOut": "تصغير الخط",
+      "zoomReset": "إعادة ضبط حجم الخط",
+      "toggleTheme": "تبديل سمة المعاينة",
+      "visualEditor": "المحرر المرئي",
+      "codeEditor": "محرر الكود",
+      "presentation": "وضع العرض التقديمي"
+    },
+    "edit": {
+      "find": "بحث",
+      "replace": "استبدال",
+      "findNext": "بحث التالي",
+      "findPrevious": "بحث السابق",
+      "copyMarkdown": "نسخ بصيغة Markdown",
+      "copyHtml": "نسخ بصيغة HTML",
+      "copyText": "نسخ كنص عادي"
+    },
+    "format": {
+      "bold": "غامق",
+      "italic": "مائل",
+      "strike": "يتوسطه خط",
+      "inlineCode": "رمز مضمّن",
+      "link": "رابط",
+      "image": "صورة",
+      "heading1": "عنوان 1",
+      "heading2": "عنوان 2",
+      "heading3": "عنوان 3",
+      "bulletList": "قائمة نقطية",
+      "numberedList": "قائمة مرقمة",
+      "taskList": "قائمة مهام",
+      "quote": "اقتباس",
+      "codeBlock": "كتلة رمز",
+      "rule": "خط أفقي",
+      "frontMatter": "إدراج front matter (YAML)"
+    },
+    "table": {
+      "insert": "إدراج جدول",
+      "rowAbove": "إدراج صف أعلاه",
+      "rowBelow": "إدراج صف أدناه",
+      "columnLeft": "إدراج عمود إلى اليسار",
+      "columnRight": "إدراج عمود إلى اليمين",
+      "deleteRow": "حذف الصف",
+      "deleteColumn": "حذف العمود",
+      "alignLeft": "محاذاة العمود لليسار",
+      "alignCenter": "محاذاة العمود للوسط",
+      "alignRight": "محاذاة العمود لليمين",
+      "format": "تنسيق الجدول"
+    },
+    "app": {
+      "palette": "لوحة الأوامر",
+      "shortcuts": "اختصارات لوحة المفاتيح",
+      "settings": "الإعدادات",
+      "about": "حول Maddy"
+    },
+    "image": {
+      "width25": "عرض الصورة 25%",
+      "width50": "عرض الصورة 50%",
+      "width75": "عرض الصورة 75%",
+      "widthReset": "الصورة: الحجم الأصلي"
+    },
+    "nav": {
+      "back": "العودة إلى المستند السابق",
+      "forward": "التقدم إلى المستند التالي"
+    },
+    "attachments": {
+      "clean": "حذف المرفقات غير المستخدمة…"
+    }
+  },
+  "outline": {
+    "minimap": "خريطة مصغرة للمخطط"
+  },
+  "presentation": {
+    "hint": "← → للتنقل، N ملاحظات، T مظهر، X انتقال، Esc للخروج",
+    "noSlides": "لا شيء للعرض: المستند فارغ.",
+    "close": "الخروج من العرض",
+    "notes": "ملاحظات المتحدث",
+    "noNotes": "لا توجد ملاحظات لهذه الشريحة. أضفها بتعليق HTML: notes: …"
+  },
+  "visual": {
+    "addBlock": "إضافة كتلة أدناه",
+    "removeBlock": "حذف هذه الكتلة",
+    "moveUp": "للأعلى",
+    "moveDown": "للأسفل",
+    "empty": "المستند فارغ. أضف الكتلة الأولى:",
+    "done": "تم",
+    "cancel": "إلغاء",
+    "language": "اللغة",
+    "sourceHint": "يُحرَّر كمصدر حتى لا يتغير معناه أبدًا",
+    "kind": {
+      "html": "HTML",
+      "mermaid": "مخطط Mermaid",
+      "math": "معادلة",
+      "code": "كود",
+      "table": "جدول",
+      "frontmatter": "front matter (YAML)",
+      "tasks": "قائمة مهام",
+      "other": "تعريفات",
+      "markdown": "Markdown"
+    },
+    "tool": {
+      "bold": "عريض",
+      "italic": "مائل",
+      "strike": "يتوسطه خط",
+      "code": "كود مضمّن",
+      "link": "رابط",
+      "linkApply": "تطبيق",
+      "paragraph": "فقرة",
+      "h1": "عنوان 1",
+      "h2": "عنوان 2",
+      "h3": "عنوان 3",
+      "bullet": "قائمة نقطية",
+      "ordered": "قائمة مرقمة",
+      "quote": "اقتباس"
+    },
+    "table": {
+      "addRow": "+ صف",
+      "addColumn": "+ عمود",
+      "deleteRow": "− صف",
+      "deleteColumn": "− عمود"
+    },
+    "insert": {
+      "paragraph": "نص",
+      "heading1": "عنوان 1",
+      "heading2": "عنوان 2",
+      "heading3": "عنوان 3",
+      "bullet": "قائمة نقطية",
+      "ordered": "قائمة مرقمة",
+      "tasks": "قائمة مهام",
+      "quote": "اقتباس",
+      "table": "جدول",
+      "code": "كتلة كود",
+      "mermaid": "مخطط Mermaid",
+      "math": "معادلة",
+      "rule": "فاصل",
+      "html": "كتلة HTML",
+      "image": "صورة"
+    },
+    "frontMatter": {
+      "key": "حقل",
+      "value": "قيمة",
+      "add": "إضافة حقل",
+      "remove": "إزالة الحقل",
+      "list": "قائمة قيم (واحدة في كل سطر)",
+      "listHint": "عنصر واحد في كل سطر",
+      "source": "تحرير كمصدر"
+    }
+  },
+  "attachments": {
+    "title": "مرفقات غير مستخدمة",
+    "body": "هذه الصور في «{{folder}}» غير مذكورة في هذا المستند. اختر ما تريد حذفه.",
+    "note": "تم فحص هذا المستند فقط: قد تستخدم مستندات أخرى هذه الملفات. لا يمكن استرداد الملفات المحذوفة.",
+    "delete": "حذف {{count}} المحدد",
+    "needsFile": "احفظ المستند في ملف أولاً: المرفقات بجانبه.",
+    "none": "لا توجد صور غير مستخدمة في «{{folder}}».",
+    "deleted": "تم حذف {{count}} ملفات.",
+    "failed": "المرفقات: {{error}}"
   }
 }

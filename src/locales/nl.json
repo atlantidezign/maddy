@@ -47,7 +47,10 @@
     "resizeSplit": "Deelvensters aanpassen",
     "settings": "Instellingen",
     "about": "Over",
-    "language": "Taal"
+    "language": "Taal",
+    "commandPalette": "Opdrachtenpalet",
+    "visualEditor": "Visuele editor",
+    "codeEditor": "Code-editor (Markdown-bron)"
   },
   "sidebar": {
     "outline": "Overzicht",
@@ -63,7 +66,10 @@
     "guide": "Markdown-handleiding",
     "lineCount": "Regels: {{count}}",
     "tokenCount": "Tokens: {{count}}",
-    "wordCount": "Woorden: {{count}}"
+    "wordCount": "Woorden: {{count}}",
+    "charCount": "Tekens: {{count}}",
+    "readingTime": "~{{count}} min leestijd",
+    "selection": "Selectie: {{words}} woorden, {{characters}} tekens"
   },
   "preview": {
     "copyCode": "Code kopiëren",
@@ -99,7 +105,8 @@
     "zoomLevel": "Zoom: {{value}}%",
     "minimap": "Minikaart van diagram",
     "exportDiagramPng": "Diagram als PNG exporteren",
-    "diagramExportFailed": "Diagram kon niet als PNG worden geëxporteerd"
+    "diagramExportFailed": "Diagram kon niet als PNG worden geëxporteerd",
+    "resizeImage": "Sleep om de afbeelding te schalen"
   },
   "welcome": {
     "tagline": "Een lichte, eenvoudige Markdown-lezer",
@@ -187,7 +194,14 @@
       "indent": "Regel inspringen",
       "outdent": "Inspringing van regel verkleinen",
       "exitFocus": "Editorfocus verlaten"
-    }
+    },
+    "spellcheck": "Spellingcontrole in de editor",
+    "focusMode": "Focusmodus (andere alinea’s dimmen)",
+    "typewriterMode": "Typemachinemodus (regel gecentreerd houden)",
+    "attachmentsDir": "Map voor geplakte en gesleepte afbeeldingen (naast het document)",
+    "outlineMinimap": "Overzichtsminimap langs de rand van de editor",
+    "spellcheckLanguage": "Taal van de spellingcontrole",
+    "spellcheckSameAsUi": "Zoals de interface"
   },
   "aboutDialog": {
     "title": "Over",
@@ -203,11 +217,15 @@
     "updateChecking": "GitHub Releases controleren…",
     "updateCurrent": "Maddy {{version}} is bijgewerkt.",
     "updateAvailable": "Maddy {{version}} is beschikbaar.",
-    "updateFailed": "Kon niet op updates controleren. Probeer het opnieuw.",
+    "updateFailed": "Kon niet controleren op updates. {{error}}",
     "updateUnsupported": "Updatecontroles zijn niet beschikbaar in deze build.",
     "openReleases": "Bijwerken",
     "whyNameTitle": "Waarom Maddy?",
-    "whyNameBody": "Maddy is ontstaan uit de behoefte aan een snelle, krachtige desktop Markdown-editor die ook goed met afbeeldingen omgaat, inclusief afbeeldingen met relatieve paden."
+    "whyNameBody": "Maddy is ontstaan uit de behoefte aan een snelle, krachtige desktop Markdown-editor die ook goed met afbeeldingen omgaat, inclusief afbeeldingen met relatieve paden.",
+    "manualBody": "Maddy stap voor stap gebruiken.",
+    "manualOpen": "Gebruikershandleiding openen",
+    "updateNone": "Maddy {{version}} is de huidige versie: er is nog geen release gepubliceerd.",
+    "updateOffline": "GitHub is niet bereikbaar. Controleer je verbinding en probeer opnieuw."
   },
   "update": {
     "availableTitle": "Nieuwe versie beschikbaar",
@@ -261,6 +279,248 @@
     "replaceNeedsSearch": "Voer eerst een zoekterm in.",
     "replaceNone": "Geen overeenkomsten gevonden.",
     "replaceOneSuccess": "{{count}} overeenkomst vervangen.",
-    "replaceAllSuccess": "{{count}} overeenkomsten vervangen."
+    "replaceAllSuccess": "{{count}} overeenkomsten vervangen.",
+    "copiedMarkdown": "Gekopieerd als Markdown",
+    "copiedHtml": "Gekopieerd als HTML",
+    "copiedText": "Gekopieerd als platte tekst",
+    "copyFailed": "Kopiëren mislukt: {{error}}",
+    "notInTable": "Plaats de cursor eerst in een Markdown-tabel.",
+    "editorOnly": "Schakel naar de editor om deze opdracht te gebruiken.",
+    "zenHint": "Zenmodus: druk op Esc om te sluiten",
+    "imageNeedsEditor": "Open een document in de editor om afbeeldingen toe te voegen.",
+    "imageNeedsSave": "Sla het document eerst op: afbeeldingen komen in een map ernaast.",
+    "imageFailed": "Afbeelding toevoegen mislukt: {{error}}",
+    "imageAdded": "{{count}} afbeelding(en) opgeslagen in “{{dir}}”",
+    "noImageOnLine": "Geen afbeelding op de huidige regel.",
+    "imageResizeUnavailable": "Deze afbeelding is hier niet aan de bron te koppelen. Gebruik de afbeeldingsbreedte-opdrachten in het palet.",
+    "frontMatterExists": "Dit document heeft al front matter."
+  },
+  "externalChange": {
+    "modifiedTitle": "Bestand gewijzigd op schijf",
+    "modifiedBody": "“{{name}}” is door een ander programma gewijzigd en je hebt hier niet-opgeslagen wijzigingen. Wat wil je doen?",
+    "conflictBody": "“{{name}}” is op schijf gewijzigd sinds je het opende. Opslaan kan die wijzigingen overschrijven.",
+    "deletedTitle": "Bestand bestaat niet meer",
+    "deletedBody": "“{{name}}” is buiten Maddy verwijderd of verplaatst. Je niet-opgeslagen versie staat nog open.",
+    "reload": "Opnieuw laden van schijf",
+    "saveAs": "Opslaan als…",
+    "overwrite": "Overschrijven",
+    "keepMine": "Mijn versie behouden",
+    "reloaded": "“{{name}}” is op schijf gewijzigd en opnieuw geladen.",
+    "deletedNotice": "“{{name}}” bestaat niet meer op schijf.",
+    "showDiff": "Verschillen tonen",
+    "hideDiff": "Verschillen verbergen",
+    "diffLegend": "“-” alleen in Maddy, “+” alleen op schijf",
+    "diffLoading": "Bestand lezen…",
+    "diffTooLarge": "De verschillen zijn te groot om hier te tonen.",
+    "diffUnavailable": "Het bestand op schijf kon niet worden gelezen.",
+    "diffNone": "Geen regelverschillen."
+  },
+  "formatToolbar": {
+    "label": "Opmaak"
+  },
+  "palette": {
+    "title": "Opdrachtenpalet",
+    "placeholder": "Typ een opdracht…",
+    "empty": "Geen passende opdracht"
+  },
+  "shortcuts": {
+    "hint": "Klik op een sneltoets en druk de nieuwe toetsen in. Backspace verwijdert hem.",
+    "recording": "Druk de nieuwe toetsen, Esc annuleert, Backspace verwijdert.",
+    "press": "Druk toetsen…",
+    "none": "Geen",
+    "reset": "Herstellen",
+    "resetAll": "Alles herstellen",
+    "needsModifier": "Gebruik Ctrl/Cmd met een toets, of een functietoets.",
+    "conflict": "Al in gebruik door: {{command}}"
+  },
+  "commandGroups": {
+    "file": "Bestand",
+    "view": "Weergave",
+    "edit": "Bewerken",
+    "format": "Opmaak",
+    "table": "Tabel",
+    "tools": "Hulpmiddelen",
+    "app": "App"
+  },
+  "commands": {
+    "file": {
+      "new": "Nieuw document",
+      "open": "Openen…",
+      "save": "Opslaan",
+      "saveAs": "Opslaan als…",
+      "close": "Tabblad sluiten",
+      "exportPdf": "Exporteren als PDF",
+      "exportHtml": "Exporteren als HTML",
+      "exportPng": "Exporteren als PNG",
+      "quit": "Afsluiten"
+    },
+    "doc": {
+      "next": "Volgend tabblad",
+      "prev": "Vorig tabblad"
+    },
+    "view": {
+      "toggleMode": "Wisselen tussen voorbeeld en editor",
+      "toggleSplit": "Gesplitste weergave aan/uit",
+      "toggleOutline": "Overzicht aan/uit",
+      "fullscreen": "Volledig scherm",
+      "zen": "Zenmodus aan/uit",
+      "focusMode": "Focusmodus aan/uit",
+      "typewriterMode": "Typemachinemodus aan/uit",
+      "zoomIn": "Lettergrootte vergroten",
+      "zoomOut": "Lettergrootte verkleinen",
+      "zoomReset": "Lettergrootte herstellen",
+      "toggleTheme": "Voorbeeldthema wisselen",
+      "visualEditor": "Visuele editor",
+      "codeEditor": "Code-editor",
+      "presentation": "Presentatiemodus"
+    },
+    "edit": {
+      "find": "Zoeken",
+      "replace": "Vervangen",
+      "findNext": "Volgende zoeken",
+      "findPrevious": "Vorige zoeken",
+      "copyMarkdown": "Kopiëren als Markdown",
+      "copyHtml": "Kopiëren als HTML",
+      "copyText": "Kopiëren als platte tekst"
+    },
+    "format": {
+      "bold": "Vet",
+      "italic": "Cursief",
+      "strike": "Doorhalen",
+      "inlineCode": "Inlinecode",
+      "link": "Link",
+      "image": "Afbeelding",
+      "heading1": "Kop 1",
+      "heading2": "Kop 2",
+      "heading3": "Kop 3",
+      "bulletList": "Lijst met opsommingstekens",
+      "numberedList": "Genummerde lijst",
+      "taskList": "Takenlijst",
+      "quote": "Citaat",
+      "codeBlock": "Codeblok",
+      "rule": "Horizontale lijn",
+      "frontMatter": "Front matter invoegen (YAML)"
+    },
+    "table": {
+      "insert": "Tabel invoegen",
+      "rowAbove": "Rij erboven invoegen",
+      "rowBelow": "Rij eronder invoegen",
+      "columnLeft": "Kolom links invoegen",
+      "columnRight": "Kolom rechts invoegen",
+      "deleteRow": "Rij verwijderen",
+      "deleteColumn": "Kolom verwijderen",
+      "alignLeft": "Kolom links uitlijnen",
+      "alignCenter": "Kolom centreren",
+      "alignRight": "Kolom rechts uitlijnen",
+      "format": "Tabel opmaken"
+    },
+    "app": {
+      "palette": "Opdrachtenpalet",
+      "shortcuts": "Sneltoetsen",
+      "settings": "Instellingen",
+      "about": "Over Maddy"
+    },
+    "image": {
+      "width25": "Afbeeldingsbreedte 25%",
+      "width50": "Afbeeldingsbreedte 50%",
+      "width75": "Afbeeldingsbreedte 75%",
+      "widthReset": "Afbeelding: oorspronkelijke grootte"
+    },
+    "nav": {
+      "back": "Terug naar vorig document",
+      "forward": "Vooruit naar volgend document"
+    },
+    "attachments": {
+      "clean": "Ongebruikte bijlagen verwijderen…"
+    }
+  },
+  "outline": {
+    "minimap": "Overzichtsminimap"
+  },
+  "presentation": {
+    "hint": "← → bewegen, N notities, T thema, X overgang, Esc stoppen",
+    "noSlides": "Niets te presenteren: het document is leeg.",
+    "close": "Presentatie sluiten",
+    "notes": "Sprekersnotities",
+    "noNotes": "Geen notities op deze dia. Voeg ze toe met een HTML-opmerking: notes: …"
+  },
+  "visual": {
+    "addBlock": "Blok eronder toevoegen",
+    "removeBlock": "Dit blok verwijderen",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "empty": "Dit document is leeg. Voeg het eerste blok toe:",
+    "done": "Klaar",
+    "cancel": "Annuleren",
+    "language": "Taal",
+    "sourceHint": "Als bron bewerkt zodat de betekenis nooit verandert",
+    "kind": {
+      "html": "HTML",
+      "mermaid": "Mermaid-diagram",
+      "math": "Formule",
+      "code": "Code",
+      "table": "Tabel",
+      "frontmatter": "Front matter (YAML)",
+      "tasks": "Takenlijst",
+      "other": "Definities",
+      "markdown": "Markdown"
+    },
+    "tool": {
+      "bold": "Vet",
+      "italic": "Cursief",
+      "strike": "Doorgehaald",
+      "code": "Inline code",
+      "link": "Link",
+      "linkApply": "Toepassen",
+      "paragraph": "Alinea",
+      "h1": "Kop 1",
+      "h2": "Kop 2",
+      "h3": "Kop 3",
+      "bullet": "Opsomming",
+      "ordered": "Genummerde lijst",
+      "quote": "Citaat"
+    },
+    "table": {
+      "addRow": "+ Rij",
+      "addColumn": "+ Kolom",
+      "deleteRow": "− Rij",
+      "deleteColumn": "− Kolom"
+    },
+    "insert": {
+      "paragraph": "Tekst",
+      "heading1": "Kop 1",
+      "heading2": "Kop 2",
+      "heading3": "Kop 3",
+      "bullet": "Opsomming",
+      "ordered": "Genummerde lijst",
+      "tasks": "Takenlijst",
+      "quote": "Citaat",
+      "table": "Tabel",
+      "code": "Codeblok",
+      "mermaid": "Mermaid-diagram",
+      "math": "Formule",
+      "rule": "Scheidingslijn",
+      "html": "HTML-blok",
+      "image": "Afbeelding"
+    },
+    "frontMatter": {
+      "key": "Veld",
+      "value": "Waarde",
+      "add": "Veld toevoegen",
+      "remove": "Veld verwijderen",
+      "list": "Lijst met waarden (één per regel)",
+      "listHint": "Eén item per regel",
+      "source": "Als bron bewerken"
+    }
+  },
+  "attachments": {
+    "title": "Ongebruikte bijlagen",
+    "body": "Deze afbeeldingen in “{{folder}}” worden in dit document niet genoemd. Kies welke je wilt verwijderen.",
+    "note": "Alleen dit document is gecontroleerd: andere documenten gebruiken deze bestanden mogelijk nog. Verwijderde bestanden zijn niet te herstellen.",
+    "delete": "{{count}} geselecteerde verwijderen",
+    "needsFile": "Sla het document eerst op als bestand: bijlagen staan ernaast.",
+    "none": "Geen ongebruikte afbeeldingen in “{{folder}}”.",
+    "deleted": "{{count}} bestanden verwijderd.",
+    "failed": "Bijlagen: {{error}}"
   }
 }

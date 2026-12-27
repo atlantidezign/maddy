@@ -5,6 +5,7 @@ import type {
   AutoSaveDraft,
   DiagramPngRequest,
   DocumentMetadata,
+  ExternalChange,
   ExportProgress,
   ExportRequest,
   OpenManyDone,
@@ -122,8 +123,21 @@ export function createTauriApi(): RendererApi {
     cancelOpenMany: (sessionId) => invoke('cancel_open_many', { sessionId }),
     readPath: (filePath) => invoke<OpenResult>('read_path', { path: filePath }),
     openLocalPath: (fileUrl) => safe(invoke<WriteResult>('open_local_path', { fileUrl })),
+    authorizeLinkedDocument: (fileUrl) => invoke<{ ok: boolean; path?: string; error?: string }>('authorize_linked_document', { fileUrl }).catch((e: unknown) => ({ ok: false, error: errorMessage(e) })),
+    savePastedImage: (docPath, dir, ext, name, bytes) =>
+      invoke<{ ok: boolean; reference?: string; error?: string }>('save_pasted_image', bytes, {
+        headers: { 'x-doc-path': encodeURIComponent(docPath), 'x-attachments-dir': encodeURIComponent(dir), 'x-image-ext': encodeURIComponent(ext), 'x-image-name': encodeURIComponent(name) }
+      }).catch((e: unknown) => ({ ok: false, error: errorMessage(e) })),
+    listAttachments: (docPath, dir) =>
+      invoke<{ ok: boolean; files?: { name: string; size: number }[]; error?: string }>('list_attachments', { docPath, dir }).catch((e: unknown) => ({ ok: false, error: errorMessage(e) })),
+    deleteAttachments: (docPath, dir, names) =>
+      invoke<{ ok: boolean; removed?: number; error?: string }>('delete_attachments', { docPath, dir, names }).catch((e: unknown) => ({ ok: false, error: errorMessage(e) })),
+    importImage: (docPath, sourcePath, dir) =>
+      invoke<{ ok: boolean; reference?: string; error?: string }>('import_image', { docPath, sourcePath, dir }).catch((e: unknown) => ({ ok: false, error: errorMessage(e) })),
     readSample: (sampleName) => invoke<OpenResult>('read_sample', { name: sampleName }),
-    save: (filePath, content) => safe(invoke<WriteResult>('save_file', { path: filePath, content })),
+    save: (filePath, content, force) => safe(invoke<WriteResult>('save_file', { path: filePath, content, force: force === true })),
+    checkExternalChanges: (paths) => invoke<ExternalChange[]>('check_external_changes', { paths }).catch(() => []),
+    acknowledgeExternalChange: (path) => invoke<void>('acknowledge_external_change', { path }).catch(() => undefined),
     saveAs: (content, suggestedName) => safe(invoke<WriteResult>('save_file_as', { content, suggestedName })),
     exportAs: async (request: ExportRequest) => {
       if (exportRunning) return { ok: false, error: 'An export is already running.' }

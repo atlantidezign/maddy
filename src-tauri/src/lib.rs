@@ -28,11 +28,12 @@ use tauri_plugin_opener::OpenerExt;
 
 const NORMAL_DOCUMENT_SIZE_LIMIT: u64 = 5 * 1024 * 1024;
 const LARGE_DOCUMENT_SIZE_LIMIT: u64 = 20 * 1024 * 1024;
-const SAMPLE_FILES: [&str; 15] = [
+const SAMPLE_FILES: [&str; 17] = [
     "markdown-guide.en.md", "markdown-guide.en-GB.md", "markdown-guide.pt-BR.md", "markdown-guide.pt-PT.md",
     "markdown-guide.es.md", "markdown-guide.fr.md", "markdown-guide.de.md", "markdown-guide.it.md",
     "markdown-guide.nl.md", "markdown-guide.ar.md", "markdown-guide.hi.md", "markdown-guide.ja.md",
     "markdown-guide.zh.md", "markdown-guide.zh-TW.md", "markdown-guide.ru.md",
+    "user-manual.en.md", "user-manual.it.md",
 ];
 /// File types a clicked `file:` link must never launch.
 const DANGEROUS_EXTENSIONS: [&str; 24] = [
@@ -65,6 +66,8 @@ pub struct AppState {
     pending_quit: AtomicBool,
     close_pending: AtomicBool,
     export_grant: Mutex<Option<PathBuf>>,
+    /// Last known (mtime ns, size) of every document read or written, to detect outside edits.
+    stamps: Mutex<HashMap<String, (u128, u64)>>,
     session_counter: AtomicU64,
 }
 
@@ -95,6 +98,18 @@ fn metadata_of(path: &Path) -> Result<Value, String> {
         return Err("unsupported".into());
     }
     Ok(json!({ "path": path_string(path), "sizeBytes": meta.len(), "sizeProfile": size_profile(meta.len()) }))
+}
+
+fn disk_stamp(path: &Path) -> Option<(u128, u64)> {
+    let meta = std::fs::metadata(path).ok()?;
+    let modified = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos();
+    Some((modified, meta.len()))
+}
+
+fn record_stamp(state: &AppState, path: &Path) {
+    if let Some(stamp) = disk_stamp(path) {
+        lock(&state.stamps).insert(path_string(path), stamp);
+    }
 }
 
 fn read_document(path: &Path) -> Value {
@@ -351,7 +366,50 @@ async fn read_path(state: State<'_, AppState>, path: String) -> Result<Value, St
     if !lock(&state.caps).allows(&path) {
         return Ok(json!({ "ok": false, "error": "forbidden" }));
     }
-    Ok(read_document(&path))
+    let result = read_document(&path);
+    if result.get("ok").and_then(Value::as_bool) == Some(true) {
+        record_stamp(&state, &path);
+    }
+    Ok(result)
+}
+
+/// Compares each document's file with what Maddy last read or wrote. Returns only the ones that
+/// changed (`modified`) or vanished (`deleted`); nothing is read, nothing is overwritten.
+#[tauri::command]
+async fn check_external_changes(state: State<'_, AppState>, paths: Vec<String>) -> Result<Value, String> {
+    let mut changes = Vec::new();
+    for raw in paths.into_iter().take(500) {
+        let path = PathBuf::from(&raw);
+        if !lock(&state.caps).allows_write(&path) {
+            continue;
+        }
+        let known = lock(&state.stamps).get(&path_string(&path)).copied();
+        let Some(known) = known else { continue };
+        match disk_stamp(&path) {
+            None => changes.push(json!({ "path": raw, "status": "deleted" })),
+            Some(now) if now != known => changes.push(json!({ "path": raw, "status": "modified" })),
+            _ => {}
+        }
+    }
+    Ok(Value::Array(changes))
+}
+
+/// The user chose to keep the in-memory version: adopt the file's current stamp so the next
+/// save is no longer reported as a conflict (and, deliberately, overwrites).
+#[tauri::command]
+async fn acknowledge_external_change(state: State<'_, AppState>, path: String) -> Result<(), String> {
+    let path = PathBuf::from(path);
+    if lock(&state.caps).allows_write(&path) {
+        match disk_stamp(&path) {
+            Some(stamp) => {
+                lock(&state.stamps).insert(path_string(&path), stamp);
+            }
+            None => {
+                lock(&state.stamps).remove(&path_string(&path));
+            }
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -375,7 +433,7 @@ async fn read_sample(app: AppHandle, state: State<'_, AppState>, name: String) -
 }
 
 #[tauri::command]
-async fn save_file(state: State<'_, AppState>, path: String, content: String) -> Result<Value, String> {
+async fn save_file(state: State<'_, AppState>, path: String, content: String, force: Option<bool>) -> Result<Value, String> {
     let path = PathBuf::from(path);
     if !is_markdown(&path) {
         return Ok(json!({ "ok": false, "error": "unsupported" }));
@@ -383,9 +441,19 @@ async fn save_file(state: State<'_, AppState>, path: String, content: String) ->
     if !lock(&state.caps).allows_write(&path) {
         return Ok(json!({ "ok": false, "error": "forbidden" }));
     }
+    // Never overwrite a file that changed (or disappeared) outside Maddy without the user knowing.
+    if force != Some(true) {
+        let known = lock(&state.stamps).get(&path_string(&path)).copied();
+        if let Some(known) = known {
+            if disk_stamp(&path) != Some(known) {
+                return Ok(json!({ "ok": false, "error": "conflict", "conflict": true }));
+            }
+        }
+    }
     Ok(match std::fs::write(&path, content) {
         Ok(()) => {
             remember_dialog_directory(&state, &path);
+            record_stamp(&state, &path);
             json!({ "ok": true, "path": path_string(&path) })
         }
         Err(error) => json!({ "ok": false, "error": error.to_string() }),
@@ -410,7 +478,10 @@ async fn save_file_as(app: AppHandle, state: State<'_, AppState>, content: Strin
     remember_dialog_directory(&state, &path);
     lock(&state.caps).grant(&path);
     Ok(match std::fs::write(&path, content) {
-        Ok(()) => json!({ "ok": true, "path": path_string(&path) }),
+        Ok(()) => {
+            record_stamp(&state, &path);
+            json!({ "ok": true, "path": path_string(&path) })
+        }
         Err(error) => json!({ "ok": false, "error": error.to_string() }),
     })
 }
@@ -458,6 +529,198 @@ async fn open_external(app: AppHandle, url: String) -> Result<(), String> {
         return Err("unsupported".into());
     }
     app.opener().open_url(parsed.as_str(), None::<&str>).map_err(|e| e.to_string())
+}
+
+// ---------------------------------------------------------------------------------------------
+// Attachments: pasted / dropped images are stored next to the document
+// ---------------------------------------------------------------------------------------------
+
+/// Validates the attachments folder: a plain relative path that stays inside the document folder.
+fn attachments_dir_ok(dir: &str) -> bool {
+    let trimmed = dir.trim();
+    if trimmed.is_empty() || trimmed.len() > 120 || trimmed.contains(':') || trimmed.starts_with('/') || trimmed.starts_with('\\') {
+        return false;
+    }
+    trimmed.split(['/', '\\']).all(|part| !part.is_empty() && part != ".." && part != "." && !part.chars().any(|c| c.is_control() || "<>\"|?*".contains(c)))
+}
+
+fn attachment_stem(raw: &str) -> String {
+    let cleaned: String = raw
+        .chars()
+        .map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' })
+        .collect::<String>()
+        .trim_matches('-')
+        .chars()
+        .take(40)
+        .collect();
+    if cleaned.is_empty() { "image".into() } else { cleaned }
+}
+
+/// Picks a free `<dir>/<stem>[-n].<ext>` beside `document`, lets `write` create it and returns the
+/// document-relative reference (forward slashes).
+fn place_attachment(
+    document: &Path,
+    dir: &str,
+    stem: &str,
+    ext: &str,
+    write: impl FnOnce(&Path) -> std::io::Result<()>,
+) -> Result<String, String> {
+    let ext = ext.trim_start_matches('.').to_ascii_lowercase();
+    if !assets::IMAGE_EXTENSIONS.contains(&ext.as_str()) {
+        return Err("unsupported".into());
+    }
+    if !attachments_dir_ok(dir) {
+        return Err("invalid folder".into());
+    }
+    let dir = dir.trim().replace('\\', "/");
+    let folder = document.parent().ok_or("no folder")?.join(&dir);
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let stem = attachment_stem(stem);
+    let mut name = format!("{stem}.{ext}");
+    let mut n = 1;
+    while folder.join(&name).exists() {
+        name = format!("{stem}-{n}.{ext}");
+        n += 1;
+        if n > 9999 {
+            return Err("too many files".into());
+        }
+    }
+    write(&folder.join(&name)).map_err(|e| e.to_string())?;
+    Ok(format!("{}/{}", dir.trim_end_matches('/'), name))
+}
+
+/// Image files directly inside `<document folder>/<dir>`, as (name, bytes), sorted by name.
+fn list_attachment_files(document: &Path, dir: &str) -> Result<Vec<(String, u64)>, String> {
+    if !attachments_dir_ok(dir) {
+        return Err("invalid folder".into());
+    }
+    let folder = document.parent().ok_or("no folder")?.join(dir.trim().replace('\\', "/"));
+    let Ok(entries) = std::fs::read_dir(&folder) else { return Ok(Vec::new()) };
+    let mut files: Vec<(String, u64)> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let meta = entry.metadata().ok()?;
+            let path = entry.path();
+            (meta.is_file() && assets::has_image_extension(&path)).then(|| (entry.file_name().to_string_lossy().into_owned(), meta.len()))
+        })
+        .collect();
+    files.sort();
+    Ok(files)
+}
+
+/// Deletes the named image files from the attachments folder; names must be plain file names.
+fn delete_attachment_files(document: &Path, dir: &str, names: &[String]) -> Result<usize, String> {
+    if !attachments_dir_ok(dir) {
+        return Err("invalid folder".into());
+    }
+    let folder = document.parent().ok_or("no folder")?.join(dir.trim().replace('\\', "/"));
+    let mut removed = 0;
+    for name in names {
+        if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
+            continue;
+        }
+        let path = folder.join(name);
+        if assets::has_image_extension(&path) && path.is_file() && std::fs::remove_file(&path).is_ok() {
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
+/// The image files in the attachments folder beside `doc_path` (the page compares them with the text).
+#[tauri::command]
+async fn list_attachments(state: State<'_, AppState>, doc_path: String, dir: String) -> Result<Value, String> {
+    let doc = PathBuf::from(doc_path);
+    if !lock(&state.caps).allows(&doc) {
+        return Ok(json!({ "ok": false, "error": "forbidden" }));
+    }
+    Ok(match list_attachment_files(&doc, &dir) {
+        Ok(files) => json!({ "ok": true, "files": files.into_iter().map(|(name, size)| json!({ "name": name, "size": size })).collect::<Vec<_>>() }),
+        Err(error) => json!({ "ok": false, "error": error }),
+    })
+}
+
+/// Deletes image files from the attachments folder beside `doc_path`; only after the person confirmed.
+#[tauri::command]
+async fn delete_attachments(state: State<'_, AppState>, doc_path: String, dir: String, names: Vec<String>) -> Result<Value, String> {
+    let doc = PathBuf::from(doc_path);
+    if !lock(&state.caps).allows_write(&doc) {
+        return Ok(json!({ "ok": false, "error": "forbidden" }));
+    }
+    Ok(match delete_attachment_files(&doc, &dir, &names) {
+        Ok(count) => json!({ "ok": true, "removed": count }),
+        Err(error) => json!({ "ok": false, "error": error }),
+    })
+}
+
+/// Raw body = image bytes; headers `x-doc-path`, `x-attachments-dir`, `x-image-ext`, `x-image-name` (all percent-encoded).
+#[tauri::command]
+async fn save_pasted_image(state: State<'_, AppState>, request: Request<'_>) -> Result<Value, String> {
+    let header = |name: &str| -> Option<String> {
+        let raw = request.headers().get(name)?.to_str().ok()?;
+        percent_encoding::percent_decode_str(raw).decode_utf8().ok().map(|c| c.into_owned())
+    };
+    let (Some(doc), Some(dir), Some(ext)) = (header("x-doc-path"), header("x-attachments-dir"), header("x-image-ext")) else {
+        return Ok(json!({ "ok": false, "error": "missing parameters" }));
+    };
+    let name = header("x-image-name").unwrap_or_default();
+    let doc = PathBuf::from(doc);
+    if !lock(&state.caps).allows(&doc) {
+        return Ok(json!({ "ok": false, "error": "forbidden" }));
+    }
+    let InvokeBody::Raw(bytes) = request.body() else { return Ok(json!({ "ok": false, "error": "expected a binary body" })) };
+    if bytes.is_empty() || bytes.len() as u64 > assets::MAX_IMAGE_BYTES {
+        return Ok(json!({ "ok": false, "error": "invalid size" }));
+    }
+    Ok(match place_attachment(&doc, &dir, &name, &ext, |target| std::fs::write(target, bytes)) {
+        Ok(reference) => json!({ "ok": true, "reference": reference }),
+        Err(error) => json!({ "ok": false, "error": error }),
+    })
+}
+
+/// Copies an image the person dropped on the window into the attachments folder of `doc_path`.
+#[tauri::command]
+async fn import_image(state: State<'_, AppState>, doc_path: String, source_path: String, dir: String) -> Result<Value, String> {
+    let doc = PathBuf::from(doc_path);
+    let source = PathBuf::from(source_path);
+    // The drop grant (authorize_dropped_path) is what makes the source readable.
+    if !lock(&state.caps).allows(&doc) || !lock(&state.caps).allows(&source) {
+        return Ok(json!({ "ok": false, "error": "forbidden" }));
+    }
+    if !assets::has_image_extension(&source) {
+        return Ok(json!({ "ok": false, "error": "unsupported" }));
+    }
+    match std::fs::metadata(&source) {
+        Ok(m) if m.is_file() && m.len() <= assets::MAX_IMAGE_BYTES => {}
+        _ => return Ok(json!({ "ok": false, "error": "invalid size" })),
+    }
+    let ext = source.extension().and_then(|e| e.to_str()).unwrap_or("").to_string();
+    let stem = source.file_stem().and_then(|s| s.to_str()).unwrap_or("image").to_string();
+    Ok(match place_attachment(&doc, &dir, &stem, &ext, |target| std::fs::copy(&source, target).map(|_| ())) {
+        Ok(reference) => json!({ "ok": true, "reference": reference }),
+        Err(error) => json!({ "ok": false, "error": error }),
+    })
+}
+
+/// A relative link to another Markdown file: authorizes it (same folder rules as local links) so it can open in a tab.
+#[tauri::command]
+async fn authorize_linked_document(state: State<'_, AppState>, file_url: String) -> Result<Value, String> {
+    Ok(match local_link_target(&state, &file_url) {
+        Ok(path) => {
+            let markdown = path
+                .extension()
+                .and_then(|e| e.to_str())
+                .map(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown" | "mdown" | "mkd" | "txt"))
+                .unwrap_or(false);
+            if markdown {
+                lock(&state.caps).grant(&path);
+                json!({ "ok": true, "path": path_string(&path) })
+            } else {
+                json!({ "ok": false, "error": "unsupported" })
+            }
+        }
+        Err(error) => json!({ "ok": false, "error": error }),
+    })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -605,7 +868,7 @@ async fn confirm_close(app: AppHandle, state: State<'_, AppState>, should_close:
 
 #[tauri::command]
 async fn get_update_state() -> Result<Value, String> {
-    Ok(update::unsupported_or_idle())
+    Ok(update::idle())
 }
 
 #[tauri::command]
@@ -629,6 +892,17 @@ mod e2e {
                 let _ = window.eval(&script);
             }
         });
+    }
+
+    /// Simulates another program editing or deleting a file (bypasses Maddy's own stamp tracking).
+    #[tauri::command]
+    pub async fn e2e_write(path: String, content: String) -> Result<(), String> {
+        std::fs::write(path, content).map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub async fn e2e_remove(path: String) -> Result<(), String> {
+        std::fs::remove_file(path).map_err(|e| e.to_string())
     }
 
     #[tauri::command]
@@ -692,6 +966,7 @@ pub fn run() {
                 pending_quit: AtomicBool::new(false),
                 close_pending: AtomicBool::new(false),
                 export_grant: Mutex::new(None),
+                stamps: Mutex::new(HashMap::new()),
                 session_counter: AtomicU64::new(1),
             });
             // Files passed on the command line / by a file association at launch.
@@ -723,10 +998,14 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_settings, set_settings, get_drafts, save_draft, append_draft_edits, remove_draft, open_dialog,
             start_open_many, cancel_open_many, authorize_dropped_path, read_path, read_sample, save_file, save_file_as,
-            open_local_path, open_external, sync_documents, resolve_image, read_image_data_url, export_pick_path,
-            export_write_file, renderer_ready, request_quit, confirm_close, get_update_state, check_for_update,
+            open_local_path, authorize_linked_document, list_attachments, delete_attachments, save_pasted_image, import_image, open_external, sync_documents, resolve_image, read_image_data_url, export_pick_path,
+            export_write_file, check_external_changes, acknowledge_external_change, renderer_ready, request_quit, confirm_close, get_update_state, check_for_update,
             #[cfg(feature = "e2e")]
-            e2e::e2e_report
+            e2e::e2e_report,
+            #[cfg(feature = "e2e")]
+            e2e::e2e_write,
+            #[cfg(feature = "e2e")]
+            e2e::e2e_remove
         ])
         .build(tauri::generate_context!())
         .expect("error while building Maddy");
@@ -752,4 +1031,61 @@ pub fn run() {
         }
         _ => {}
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+        #[test]
+    fn attachments_can_be_listed_and_only_plain_image_names_deleted() {
+        let root = std::env::temp_dir().join(format!("maddy-att-del-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("assets")).unwrap();
+        std::fs::write(root.join("assets/a.png"), b"a").unwrap();
+        std::fs::write(root.join("assets/b.jpg"), b"bb").unwrap();
+        std::fs::write(root.join("assets/notes.txt"), b"t").unwrap();
+        std::fs::write(root.join("keep.png"), b"k").unwrap();
+        let doc = root.join("note.md");
+        let files = list_attachment_files(&doc, "assets").unwrap();
+        assert_eq!(files, vec![("a.png".to_string(), 1), ("b.jpg".to_string(), 2)]);
+        assert!(list_attachment_files(&doc, "../x").is_err());
+        let names = vec!["a.png".to_string(), "../keep.png".to_string(), "notes.txt".to_string(), "missing.png".to_string()];
+        assert_eq!(delete_attachment_files(&doc, "assets", &names).unwrap(), 1);
+        assert!(!root.join("assets/a.png").exists());
+        assert!(root.join("keep.png").exists() && root.join("assets/notes.txt").exists() && root.join("assets/b.jpg").exists());
+        assert!(delete_attachment_files(&doc, "../assets", &names).is_err());
+    }
+
+    #[test]
+    fn attachments_are_placed_beside_the_document_without_overwriting() {
+        let root = std::env::temp_dir().join(format!("maddy-att-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let doc = root.join("note.md");
+        let first = place_attachment(&doc, "assets", "My shot!", "PNG", |p| std::fs::write(p, b"a")).unwrap();
+        let second = place_attachment(&doc, "assets", "My shot!", "png", |p| std::fs::write(p, b"b")).unwrap();
+        assert_eq!(first, "assets/My-shot.png");
+        assert_eq!(second, "assets/My-shot-1.png");
+        assert_eq!(std::fs::read(root.join("assets/My-shot.png")).unwrap(), b"a");
+        assert!(place_attachment(&doc, "../out", "x", "png", |_| Ok(())).is_err());
+        assert!(place_attachment(&doc, "/abs", "x", "png", |_| Ok(())).is_err());
+        assert!(place_attachment(&doc, "C:\\x", "x", "png", |_| Ok(())).is_err());
+        assert!(place_attachment(&doc, "assets", "x", "exe", |_| Ok(())).is_err());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn disk_stamp_changes_when_a_file_is_edited_or_removed() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("note.md");
+        assert_eq!(disk_stamp(&file), None);
+        std::fs::write(&file, "one").unwrap();
+        let first = disk_stamp(&file).unwrap();
+        assert_eq!(disk_stamp(&file), Some(first));
+        std::fs::write(&file, "one and more").unwrap();
+        assert_ne!(disk_stamp(&file), Some(first));
+        std::fs::remove_file(&file).unwrap();
+        assert_eq!(disk_stamp(&file), None);
+    }
 }

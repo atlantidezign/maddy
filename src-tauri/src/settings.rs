@@ -47,6 +47,14 @@ fn defaults(locale: &str) -> Map<String, Value> {
         "splitRatio": 50,
         "previewWidth": 60,
         "autoSave": true,
+        "spellcheck": true,
+        "focusMode": false,
+        "typewriterMode": false,
+        "attachmentsDir": "assets",
+        "outlineMinimap": true,
+        "spellcheckLanguage": "",
+        "editorStyle": "code",
+        "shortcuts": {},
         "recentFiles": []
     }) else { unreachable!() };
     map
@@ -92,13 +100,45 @@ pub fn normalize(raw: &Map<String, Value>, base: &Map<String, Value>) -> Map<Str
     out.insert("previewFontSize".into(), json!(b("previewFontSize", 16.0, 12.0, 24.0)));
     out.insert("editorFontSize".into(), json!(b("editorFontSize", 14.0, 12.0, 24.0)));
     out.insert("previewLineHeight".into(), json!(b("previewLineHeight", 1.7, 1.2, 2.4)));
-    for key in ["previewFluidWidth", "splitView", "autoSave"] {
+    for key in ["previewFluidWidth", "splitView", "autoSave", "spellcheck", "focusMode", "typewriterMode", "outlineMinimap"] {
         if let Some(v) = raw.get(key).and_then(Value::as_bool) {
             out.insert(key.into(), json!(v));
         }
     }
     out.insert("splitRatio".into(), json!(normalize_ratio(raw.get("splitRatio"), base.get("splitRatio").and_then(Value::as_f64).unwrap_or(50.0))));
     out.insert("previewWidth".into(), json!(normalize_width(raw.get("previewWidth"), base.get("previewWidth").and_then(Value::as_f64).unwrap_or(60.0))));
+    if let Some(lang) = raw.get("spellcheckLanguage").and_then(Value::as_str) {
+        // "" = follow the interface language; otherwise a BCP-47-ish tag such as "en-GB".
+        if lang.len() <= 12 && lang.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+            out.insert("spellcheckLanguage".into(), json!(lang));
+        }
+    }
+    if let Some(style) = raw.get("editorStyle").and_then(Value::as_str) {
+        if matches!(style, "code" | "visual") {
+            out.insert("editorStyle".into(), json!(style));
+        }
+    }
+    if let Some(dir) = raw.get("attachmentsDir").and_then(Value::as_str) {
+        let dir = dir.trim();
+        let ok = !dir.is_empty()
+            && dir.len() <= 120
+            && !dir.contains(':')
+            && !dir.starts_with(['/', '\\'])
+            && dir.split(['/', '\\']).all(|p| !p.is_empty() && p != ".." && p != ".");
+        if ok {
+            out.insert("attachmentsDir".into(), json!(dir));
+        }
+    }
+    if let Some(map) = raw.get("shortcuts").and_then(Value::as_object) {
+        // Command id -> accelerator ("" = unbound). Bounded so a corrupt file cannot bloat settings.
+        let cleaned: Map<String, Value> = map
+            .iter()
+            .filter(|(id, v)| id.len() <= 64 && v.as_str().map(|a| a.len() <= 40).unwrap_or(false))
+            .take(200)
+            .map(|(id, v)| (id.clone(), v.clone()))
+            .collect();
+        out.insert("shortcuts".into(), Value::Object(cleaned));
+    }
     if let Some(list) = raw.get("recentFiles").and_then(Value::as_array) {
         let mut seen: Vec<String> = Vec::new();
         for entry in list {
@@ -209,5 +249,29 @@ mod tests {
         assert_eq!(updated["recentFiles"].as_array().unwrap().len(), 3);
         let reloaded = SettingsStore::load(dir.path().to_path_buf(), "en");
         assert_eq!(reloaded.get()["previewFontSize"], 24.0);
+    }
+
+    #[test]
+    fn new_editor_settings_have_defaults_and_are_validated() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = SettingsStore::load(dir.path().to_path_buf(), "en");
+        let initial = store.get();
+        assert_eq!(initial["spellcheck"], true);
+        assert_eq!(initial["focusMode"], false);
+        assert_eq!(initial["typewriterMode"], false);
+        assert!(initial["shortcuts"].as_object().unwrap().is_empty());
+        let long = "x".repeat(100);
+        let patch = json!({
+            "spellcheck": false,
+            "focusMode": "yes",
+            "shortcuts": { "file.save": "Mod+Alt+S", "file.new": "", "bad": 5, long.clone(): "Mod+X", "file.open": long }
+        });
+        let updated = store.update(patch.as_object().unwrap());
+        assert_eq!(updated["spellcheck"], false);
+        assert_eq!(updated["focusMode"], false);
+        let shortcuts = updated["shortcuts"].as_object().unwrap();
+        assert_eq!(shortcuts["file.save"], "Mod+Alt+S");
+        assert_eq!(shortcuts["file.new"], "");
+        assert_eq!(shortcuts.len(), 2);
     }
 }

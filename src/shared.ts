@@ -61,6 +61,22 @@ export interface Settings {
   previewWidth: number
   /** Persist and restore untitled documents between app sessions. */
   autoSave: boolean
+  /** Browser spellcheck in the source editor. */
+  spellcheck: boolean
+  /** Folder, relative to the document, where pasted and dropped images are stored. */
+  attachmentsDir: string
+  /** Heading markers along the editor's right edge (needs the outline open). */
+  outlineMinimap: boolean
+  /** Spellcheck language tag; empty follows the interface language. */
+  spellcheckLanguage: string
+  /** Edit mode flavour: plain Markdown source, or the Visual (live preview) editor. */
+  editorStyle: 'code' | 'visual'
+  /** Dim everything but the paragraph being edited. */
+  focusMode: boolean
+  /** Keep the caret line vertically centered while typing. */
+  typewriterMode: boolean
+  /** Command id -> accelerator overrides ("" = unbound). */
+  shortcuts: Record<string, string>
   /** Absolute paths of recently opened documents, most-recent first. */
   recentFiles: string[]
   lastDialogDirectory?: string
@@ -171,7 +187,13 @@ export interface ExportProgress {
 
 export type WriteResult =
   | { ok: true; path: string }
-  | { ok: false; canceled?: boolean; error?: string }
+  | { ok: false; canceled?: boolean; error?: string; /** The file changed on disk since Maddy last read or wrote it. */ conflict?: boolean }
+
+/** A document whose file no longer matches what Maddy last read or wrote. */
+export interface ExternalChange {
+  path: string
+  status: 'modified' | 'deleted'
+}
 
 export type UpdateStatus =
   | 'unsupported'
@@ -179,6 +201,8 @@ export type UpdateStatus =
   | 'checking'
   | 'up-to-date'
   | 'available'
+  | 'none'
+  | 'offline'
   | 'error'
 
 /** Serializable updater state sent from main to renderer. */
@@ -186,6 +210,8 @@ export interface UpdateState {
   status: UpdateStatus
   currentVersion: string
   version?: string
+  /** Page of the latest release. */
+  url?: string
   error?: string
 }
 

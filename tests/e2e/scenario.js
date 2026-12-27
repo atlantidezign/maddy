@@ -1,6 +1,9 @@
-// Runs INSIDE the real WebView (WebKitGTK on Linux) of the built Maddy app, started by run.sh with
+// Runs INSIDE the real WebView (WebKitGTK on Linux) of the built Maddy app, started by tests/e2e/run.sh with
 // the fixture documents on its command line. Reports a JSON document through the e2e_report command.
 ;(async () => {
+  // `renderer_ready` can be called more than once (the app effect re-runs): run the scenario once.
+  if (window.__e2eStarted) return
+  window.__e2eStarted = true
   const report = { checks: [], errors: [] }
   window.addEventListener('error', (e) => report.errors.push('window error: ' + e.message))
   window.addEventListener('unhandledrejection', (e) => report.errors.push('rejection: ' + (e.reason && e.reason.message || e.reason)))
@@ -45,8 +48,8 @@
 
     // ---- README.md ------------------------------------------------------------------------
     byTitle('README').click()
-    await waitFor(() => document.querySelector('.markdown-body h1'))
-    const readmeImgs = await waitFor(settled, 20000)
+    await waitFor(() => document.querySelector('.markdown-body h1') && document.querySelector('.markdown-body h1').textContent === 'Fixture README')
+    const readmeImgs = await waitFor(() => { const i = settled(); return i && i.length >= 10 ? i : null }, 20000)
     await sleep(400)
     const readme = describeImages()
     report.readme = readme
@@ -61,10 +64,10 @@
     check('README: unicode path loads (angle-bracket form)', readme.some((i) => i.alt === 'Unicode' && i.state === 'loaded' && i.natural > 0), readme.filter((i) => i.alt === 'Unicode'))
     check('README: unicode path loads (percent-encoded form)', readme.some((i) => i.alt === 'UnicodeEncoded' && i.state === 'loaded' && i.natural > 0), readme.filter((i) => i.alt === 'UnicodeEncoded'))
     check('README: Windows separators in raw <img> load', readme.some((i) => i.alt === 'backslashes' && i.state === 'loaded' && i.natural > 0))
-    check('README: missing image -> handled placeholder', readme.some((i) => i.alt === 'Mancante' && i.state === 'error'))
-    check('README: absolute path refused -> placeholder', readme.some((i) => i.alt === 'Assoluto non consentito' && i.state === 'error'))
+    check('README: missing image -> handled placeholder', readme.some((i) => i.alt === 'Missing' && i.state === 'error'))
+    check('README: absolute path refused -> placeholder', readme.some((i) => i.alt === 'Absolute path not allowed' && i.state === 'error'))
     check('README: ../ traversal to a non-image refused', readme.some((i) => i.alt === 'traversal' && i.state === 'error'))
-    const remote = readme.find((i) => i.alt === 'Remota')
+    const remote = readme.find((i) => i.alt === 'Remote')
     check('README: remote URL untouched', remote && remote.ref === null && remote.src.startsWith('https://example.invalid'), remote)
     const dataImg = readme.find((i) => i.alt === 'data')
     check('README: data: URL untouched', dataImg && dataImg.ref === null && dataImg.src.startsWith('data:image/gif'))
@@ -147,6 +150,139 @@
       check('export can be canceled', canceled)
     } else {
       check('e2e export hook present (build with VITE_E2E=1)', false)
+    }
+    {
+      // Opening documents always lands in the read-only preview, never in an editor.
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+      const activeView = () => document.querySelector('[role="tab"][aria-selected="true"]')
+      const previewLabel = document.querySelectorAll('[role="tab"]')[0]?.getAttribute('aria-label')
+      const modeOf = () => (activeView()?.getAttribute('aria-label') === previewLabel ? 'preview' : 'editor')
+      check('open: a document opened from the command line shows the preview', modeOf() === 'preview' && !!activeView(), { mode: modeOf(), previewLabel })
+      const guide = document.querySelector('.statusbar__link')
+      if (guide) {
+        guide.click()
+        await sleep(1500)
+        check('open: the Markdown guide opens in preview, not in the editor', modeOf() === 'preview', modeOf())
+        check('open: the guide does not leave the editor tab selected', activeView()?.getAttribute('aria-label') === previewLabel, activeView()?.getAttribute('aria-label'))
+      } else {
+        check('open: guide button present', false)
+      }
+    }
+    {
+      // Presentation mode opens on F5 and closes on Escape; the Visual editor button switches the editor flavour.
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F5', bubbles: true }))
+      await sleep(600)
+      check('presentation: F5 opens the slide show', !!document.querySelector('.presentation__slide'))
+      check('presentation: slides change with a transition', !!document.querySelector('.presentation__slide--fade'))
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await sleep(300)
+      check('presentation: Escape closes it', !document.querySelector('.presentation'))
+      const visual = document.querySelectorAll('[role="tab"]')[1]
+      visual.click()
+      await sleep(2500)
+      check('visual: the Visual editor draws the document as blocks', !!document.querySelector('.visual-editor') && document.querySelectorAll('.vblock').length > 2, document.querySelectorAll('.vblock').length)
+      check('visual: the code editor is hidden meanwhile', !!document.querySelector('.editor-pane[hidden]'))
+      const para = document.querySelector('.vblock--paragraph .vblock__view') || document.querySelector('.vblock--heading .vblock__view')
+      para?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
+      await sleep(1500)
+      // Split view with the Visual editor: scrolling the blocks scrolls the preview beside them.
+      if (!document.querySelector('.split__pane--preview')) window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', ctrlKey: true, bubbles: true }))
+      await sleep(1500)
+      const visualPane = document.querySelector('.visual-editor')
+      const previewPane = document.querySelector('.split__pane--preview .pane') || document.querySelector('.split__pane--preview')
+      if (visualPane && previewPane) {
+        visualPane.dispatchEvent(new WheelEvent('wheel', { deltaY: 10, bubbles: true }))
+        visualPane.scrollTop = (visualPane.scrollHeight - visualPane.clientHeight) * 0.5
+        await sleep(1200)
+        check('visual: scrolling the blocks scrolls the split preview', previewPane.scrollTop > 50, [visualPane.scrollTop, previewPane.scrollTop])
+      } else check('visual: split preview is available beside the blocks', false, [!!visualPane, !!previewPane])
+      if (document.querySelector('.split__pane--preview')) window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', ctrlKey: true, bubbles: true }))
+      await sleep(600)
+      // The open document here is the read-only guide, so editing must stay closed.
+      check('visual: a read-only document is never opened for editing', document.querySelectorAll('.vblock--editing').length === 0 && !document.querySelector('.vedit'))
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      document.querySelector('.vedit')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await sleep(400)
+      const manual = await window.api.readSample('user-manual.it.md')
+      check('manual: the packaged user manual opens', manual.ok === true && /Manuale utente/.test(manual.content || ''), manual.error)
+      // A fresh untitled document is editable: add a block with the empty-document menu, edit it, remove it.
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, bubbles: true }))
+      await sleep(1500)
+      document.querySelector('.vempty__menu button')?.click()
+      await sleep(1200)
+      check('visual: adding a block opens it for editing', document.querySelectorAll('.vblock--editing').length === 1 && !!document.querySelector('.vedit'))
+      const prose = document.querySelector('.vedit .ProseMirror')
+      check('visual: the new block is edited as rich text', !!prose)
+      document.querySelector('.vedit')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }))
+      await sleep(600)
+      check('visual: the block is saved into the document', document.querySelectorAll('.vblock').length === 1 && /Text/.test(document.querySelector('.vblock__view')?.textContent || ''), document.querySelector('.visual-editor')?.textContent)
+      document.querySelector('.vblock__gutter button[aria-label][title]:nth-of-type(2)')?.click()
+      await sleep(600)
+      check('visual: the minus button removes the block', document.querySelectorAll('.vblock').length === 0)
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', ctrlKey: true, bubbles: true }))
+      await sleep(800)
+      document.querySelectorAll('[role="tab"]')[0].click()
+      await sleep(400)
+    }
+    {
+      // Images and links: pasted pictures become files beside the document; links open Markdown in tabs.
+      const sep = window.__E2E_SECRET__.includes('\\') ? '\\' : '/'
+      const root = window.__E2E_SECRET__.replace(/[\\/]secret\.png$/, '')
+      const doc = [root, 'project', 'chapters', 'chapter.md'].join(sep)
+      const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+      await window.api.readPath(doc)
+      const p1 = await window.api.savePastedImage(doc, 'assets-pasted', 'png', 'shot', png)
+      check('paste: the image is stored beside the document', p1.ok === true && p1.reference === 'assets-pasted/shot.png', p1)
+      const p2 = await window.api.savePastedImage(doc, 'assets-pasted', 'png', 'shot', png)
+      check('paste: a second image never overwrites the first', p2.ok === true && p2.reference === 'assets-pasted/shot-1.png', p2)
+      const p3 = await window.api.savePastedImage(doc, '../escape', 'png', 'x', png)
+      check('paste: a folder outside the document directory is refused', p3.ok === false, p3)
+      const listed = await window.api.listAttachments(doc, 'assets-pasted')
+      check('attachments: the images folder is listed', listed.ok === true && (listed.files || []).map((f) => f.name).sort().join() === 'shot-1.png,shot.png', listed)
+      const removed = await window.api.deleteAttachments(doc, 'assets-pasted', ['shot-1.png', '../chapter.md', 'nope.png'])
+      const after = await window.api.listAttachments(doc, 'assets-pasted')
+      check('attachments: only the chosen image is deleted', removed.ok === true && removed.removed === 1 && (after.files || []).map((f) => f.name).join() === 'shot.png', [removed, after])
+      check('attachments: a folder outside the document directory is refused', (await window.api.listAttachments(doc, '../x')).ok === false)
+      const p4 = await window.api.savePastedImage(doc, 'assets-pasted', 'exe', 'x', png)
+      check('paste: non-image extensions are refused', p4.ok === false, p4)
+      const p5 = await window.api.savePastedImage([root, 'never-opened.md'].join(sep), 'assets', 'png', 'x', png)
+      check('paste: a document nobody opened is forbidden', p5.ok === false && p5.error === 'forbidden', p5)
+      const toUrl = (path) => 'file://' + path.split(sep).map(encodeURIComponent).join('/')
+      const l1 = await window.api.authorizeLinkedDocument(toUrl([root, 'project', 'README.md'].join(sep)))
+      check('links: a Markdown file next to the open document can open in a tab', l1.ok === true && /README\.md$/.test(l1.path || ''), l1)
+      const l2 = await window.api.authorizeLinkedDocument(toUrl([root, 'project', 'chapters', 'assets-pasted', 'shot.png'].join(sep)))
+      check('links: a non-Markdown file is not opened as a document', l2.ok === false, l2)
+      const l3 = await window.api.authorizeLinkedDocument(toUrl(sep === '/' ? '/etc/hostname' : 'C:\\Windows\\win.ini'))
+      check('links: a file outside the document directories is refused', l3.ok === false, l3)
+    }
+    {
+      // External changes: another program edits the file Maddy has open. (Runs last; the fixture is restored.)
+      const sep = window.__E2E_SECRET__.includes('\\') ? '\\' : '/'
+      const target = [window.__E2E_SECRET__.replace(/[\\/]secret\.png$/, ''), 'project', 'chapters', 'chapter.md'].join(sep)
+      const original = (await window.api.readPath(target)).content
+      check('external: no change reported for an untouched file', (await window.api.checkExternalChanges([target])).length === 0)
+      await invoke('e2e_write', { path: target, content: original + '\nedited by another program\n' })
+      const changes = await window.api.checkExternalChanges([target])
+      check('external: a modified file is reported', changes.length === 1 && changes[0].status === 'modified', changes)
+      const refused = await window.api.save(target, 'my version')
+      check('external: saving over a changed file is refused with a conflict', refused.ok === false && refused.conflict === true, refused)
+      const stillExternal = (await invoke('read_path', { path: target })).content
+      check('external: the refused save left the file untouched', stillExternal.includes('edited by another program'))
+      await window.api.acknowledgeExternalChange(target)
+      check('external: keeping my version clears the report', (await window.api.checkExternalChanges([target])).length === 0)
+      const okSave = await window.api.save(target, 'my version')
+      check('external: after acknowledging, saving works', okSave.ok === true, okSave)
+      await invoke('e2e_write', { path: target, content: 'edited again' })
+      const forced = await window.api.save(target, 'forced', true)
+      check('external: an explicit overwrite is allowed', forced.ok === true, forced)
+      await invoke('e2e_remove', { path: target })
+      const gone = await window.api.checkExternalChanges([target])
+      check('external: a deleted file is reported', gone.length === 1 && gone[0].status === 'deleted', gone)
+      const savedGone = await window.api.save(target, original)
+      check('external: saving a vanished file asks first', savedGone.ok === false && savedGone.conflict === true, savedGone)
+      const restored = await window.api.save(target, original, true)
+      check('external: fixture restored', restored.ok === true, restored)
     }
   } catch (error) {
     report.errors.push(String(error && (error.name + ": " + error.message) || error))

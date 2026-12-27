@@ -3,7 +3,7 @@
 </p>
 
 
-<p align="center"><strong>INSANELY FAST MARKDOWN EDITOR</strong></p>
+<p align="center"><strong>INSANELY FAST (AND USEFUL) MARKDOWN EDITOR</strong></p>
 
 <p align="center">A fast, powerful desktop Markdown editor that also handles images well, including those referenced by relative paths.</p>
 
@@ -12,6 +12,54 @@
 <p align="center">Author: Alessandro Di Michele · <a href="mailto:atlantidezign@gmail.com">atlantidezign@gmail.com</a> · <a href="https://github.com/atlantidezign/maddy">github.com/atlantidezign/maddy</a></p>
 
 > Maddy is inspired by [Moji](https://github.com/alexishida/Moji) by Alex Ishida (MIT); it is an independent project and will keep diverging from it. See [docs/AUDIT.md](docs/AUDIT.md) for the architecture notes and feature status, and [docs/IMAGES.md](docs/IMAGES.md) for the image architecture.
+
+## Highlights
+
+- **Images that just work, even in raw HTML.** Relative paths are resolved against the open file, including `<img>` inside HTML blocks and tables. Paste or drop a picture and Maddy saves it beside the document and writes the relative link.
+- **A Visual editor that never rewrites your file.** The document is drawn like the viewer and split into blocks. Double-click one to edit just that block; everything else stays byte for byte as written.
+- **Safe external changes.** If another program edits or deletes an open file, Maddy notices, shows the differences and never overwrites silently.
+- **Smart paste.** Rich text from a browser, Word or Docs becomes clean Markdown; spreadsheet cells become a table.
+- **Command palette and your own shortcuts.** Every action is a command, searchable with `Ctrl+Shift+P` and rebindable in Settings.
+- **Zen, Focus and Typewriter modes** for writing without distractions.
+- **Presentation mode** (`F5`): the document becomes slides.
+- **Export** to HTML, PDF and PNG with local images embedded.
+- **Built-in user manual** in English and Italian, from the About page.
+
+## Features
+
+### Three ways to work
+
+- **Preview**: read-only, the default when you open a file.
+- **Visual editor** (pencil icon): double-click a block to edit it, **+** adds a block (paragraph, heading, list, task list, quote, table, code, Mermaid, formula, HTML, rule, front matter), **−** removes it, the arrows reorder. Text blocks use rich text (bold, italic, strike, code, links, headings, lists, quote); HTML, Mermaid, formulas, code and front matter open as source with a live preview; tables open as a grid. Anything the rich editor could not reproduce faithfully opens as source, so meaning is never lost.
+- **Code editor** (tag icon): plain Markdown with syntax highlighting, code folding, multi-cursor (`Ctrl+click`, `Alt+drag`, `Ctrl+D`) and optional spellcheck in the language you choose.
+- Split view with synchronized scroll, outline with a minimap, search and replace, tabs, recovery of untitled documents.
+
+### Writing tools
+
+- **Formatting toolbar**: headings, bold, italic, strikethrough, code, links, images, lists, task lists, quotes, code blocks, rules, tables. Commands edit only the selected text.
+- **Markdown tables**: insert, add or delete rows and columns, align, format; `Tab` / `Shift+Tab` move between cells. Raw HTML tables are never touched.
+- **Clipboard**: copy the document or selection as Markdown, HTML or plain text; paste rich text as Markdown. Code blocks and plain-text sources paste unchanged.
+- **Focus mode** (`Ctrl+Shift+D`), **typewriter mode** (`Ctrl+Shift+T`), **Zen mode** (`Ctrl+Shift+J`).
+- **YAML front matter** shown collapsed in the preview and exports; the source is never changed.
+- **Statistics** in the status bar: lines, words, characters, tokens, reading time, selection size.
+
+### Images and links
+
+- Paste a screenshot or drop image files: stored next to the document (folder configurable), relative reference written for you.
+- Resize commands (25/50/75%/reset) keep the other attributes; the corner handle on an image resizes it from the preview too (from read-only Preview it switches to the Visual editor to apply the change); click any image in the preview to zoom and pan.
+- **Delete unused attachments…** (palette) lists the images in the attachments folder that the document never mentions and deletes only those you confirm.
+- Relative links to `.md` files open in a tab, with back and forward (`Alt+Left` / `Alt+Right`) and scrolling to the `#heading`.
+
+### Safety
+
+- **External changes**: unedited documents reload by themselves; with unsaved edits you choose to reload, keep your version or save as, with a "Show differences" view. Saving over a changed file always asks first.
+- Local images are granted per file, never by wildcard; HTML is sanitized.
+
+### Present and share
+
+- **Presentation mode** (`F5`): slides split at `---` (or at H1/H2), speaker notes (`N`) written as `<!-- notes: … -->`, three themes (`T`), fade or slide transitions (`X`).
+- **Export** to HTML, PDF and PNG with local images embedded.
+- Mermaid diagrams and KaTeX formulas, GitHub-style task lists, tables and footnotes.
 
 ## Screenshots
 
@@ -40,11 +88,11 @@
 Every local image is resolved against the **directory of the Markdown file that is open**, never the working directory or the WebView origin. With `docs/progetto/README.md` open, all of these work:
 
 ```md
-![Locale](assets/img.png)
-![Sottocartella](./assets/img.png)
-![Cartella superiore](../shared/img.png)
-![Due livelli sopra](../../images/img.png)
-![Spazi e Unicode](../images/foto%20con%20spazi.jpg)
+![Local](assets/img.png)
+![Subfolder](./assets/img.png)
+![Parent folder](../shared/img.png)
+![Two levels up](../../images/img.png)
+![Spaces and Unicode](../images/photo%20with%20spaces.jpg)
 ```
 
 and so does raw HTML, also nested in tables (attributes, alignment and captions are preserved):
@@ -113,17 +161,23 @@ File association for `.md`/`.markdown` is declared in `src-tauri/tauri.conf.json
 
 ### Update checks
 
-The release check (`check_for_update`) queries the GitHub releases API and is enabled by building with `MADDY_RELEASES_REPO=owner/name`; otherwise the update state is `unsupported`. In-place updates need `tauri-plugin-updater` and a signing key pair that the release owner must generate (`tauri signer generate`); this is deliberately not faked here.
+The update check (About, *Check for updates*) runs only when you ask: it queries the latest published release of [atlantidezign/maddy](https://github.com/atlantidezign/maddy/releases) on GitHub, compares it with the running version and links to the release page. It handles "no release yet", offline, up to date and new version available. There is no in-place install: that needs `tauri-plugin-updater` and a signing key pair that only the release owner can generate (`tauri signer generate`), see [TODO.md](TODO.md). A build can point at another repository with `MADDY_RELEASES_REPO=owner/name`.
 
 ## Tests
 
-* **Rust** (`npm run test:rust`): `assets.rs` (the whole acceptance fixture, `../` chains, URL decoding, Unicode, backslashes, symlink policy, per-file grants with reference counting, Save As re-registration, unknown documents), `capabilities.rs`, `drafts.rs`, `settings.rs`, `update.rs`.
-* **Vitest** (`npm test`): Markdown **and** raw-HTML images (also in tables) share one DOMPurify-time rewrite; attributes/table/`<br>`/`<sub>` intact; remote/data/blob/`//` untouched; malicious HTML (scripts, `onerror`, `javascript:`, pre-seeded private attributes) cannot execute; asset client dedup/cache/Save As invalidation; export inlining.
+* **Rust** (`npm run test:rust`): `assets.rs` (the whole acceptance fixture, `../` chains, URL decoding, Unicode, backslashes, symlink policy, per-file grants with reference counting, Save As re-registration, unknown documents), `capabilities.rs`, `drafts.rs`, `settings.rs` (including shortcuts and editor options), `update.rs`, and the disk stamps behind external-change detection.
+* **Vitest** (`npm test`): Markdown **and** raw-HTML images (also in tables) share one DOMPurify-time rewrite; attributes/table/`<br>`/`<sub>` intact; remote/data/blob/`//` untouched; malicious HTML (scripts, `onerror`, `javascript:`, pre-seeded private attributes) cannot execute; asset client dedup/cache/Save As invalidation; export inlining; the command registry and shortcut matching; formatting, list and table commands on a real CodeMirror state (including HTML tables left untouched); paste and clipboard conversion; front matter.
 * **E2E** (`tests/e2e/run.sh`): builds the real app with the `e2e` feature, launches it (under `xvfb-run` when headless) with the fixture `README.md` and `chapters/chapter.md`, and runs `scenario.js` inside the actual WebView: images load through the asset protocol, the table/`<br>`/`<sub>` are intact, placeholders for missing/absolute/traversal references, malicious HTML does nothing, un-granted reads/writes/links are refused, an image nobody referenced is refused by the asset protocol, Save As, and PDF/PNG export in the WebView. The e2e feature and `VITE_E2E` hook never ship in release builds.
+
+## Roadmap
+
+What is still missing is listed in [TODO.md](TODO.md); the reasoning behind the main design choices is in [docs/DECISIONS.md](docs/DECISIONS.md). In short: verification on Windows and macOS, performance checks of the Visual editor on very long documents, and multiple windows.
+
+Maddy stays a focused desktop editor: no collaboration, accounts, cloud, publishing or AI.
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](docs/CONTRIBUTING.md) and [SECURITY.md](docs/SECURITY.md).
 
 ## License
 

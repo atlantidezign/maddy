@@ -7,9 +7,20 @@ import { Preview } from './components/Preview'
 import { Welcome } from './components/Welcome'
 import { DocumentTabs, type DocumentTabItem } from './components/DocumentTabs'
 import { SplitView } from './components/SplitView'
+import { FormatToolbar } from './components/FormatToolbar'
+import { CommandPalette } from './components/CommandPalette'
+import { VisualEditor, type VisualEditorHandle } from './components/VisualEditor'
+import { Presentation } from './components/Presentation'
+import { OutlineMinimap } from './components/OutlineMinimap'
+import { extensionForMime, fileStem, imageMarkdown, isImageFileName, listImageRanges, resizeImageByIndex } from './lib/imageTools'
+import { COMMANDS, COMMAND_BY_ID, buildBindings, formatAccelerator, matchCommand, shortcutsFor } from './lib/commands'
+import { htmlToPlainText, writeClipboard } from './lib/clipboard'
+import { ExternalChangeDialog, type ExternalChangePrompt, type ExternalChoice } from './components/ExternalChangeDialog'
 import { ConfirmDialog, type ConfirmChoice } from './components/ConfirmDialog'
+import { AttachmentsDialog } from './components/AttachmentsDialog'
+import { unusedAttachments, type AttachmentFile } from './lib/attachments'
 import type { ExportDialogOptions } from './components/ExportDialog'
-import type { EditorDocumentStats, EditorHandle, EditorIdleStats } from './components/Editor'
+import type { EditorCaretContext, EditorDocumentStats, EditorHandle, EditorIdleStats } from './components/Editor'
 import { SettingsDialog } from './components/SettingsDialog'
 import { AboutDialog } from './components/AboutDialog'
 import { UpdateNotice } from './components/UpdateNotice'
@@ -286,6 +297,10 @@ export function App(): JSX.Element {
   const pendingDraftEdits = useRef(new Map<string, DraftEditPayload[][]>())
   const previewHeadingsRef = useRef<HTMLElement[]>([])
   const editorRef = useRef<EditorHandle | null>(null)
+  const visualRef = useRef<VisualEditorHandle | null>(null)
+  const visualActiveRef = useRef(false)
+  /** Whatever scrolls the source: the Visual editor when it is showing, else the code editor. */
+  const scrollSource = useCallback((): { getTopVisibleLine: () => number; scrollToLine: (line: number) => void; isScrolledToBottom: () => boolean; cancelScrollSync: () => void } | null => (visualActiveRef.current ? visualRef.current : editorRef.current), [])
   const mainRef = useRef<HTMLElement>(null)
   const previewPaneRef = useRef<HTMLDivElement | null>(null)
   const [previewPaneElement, setPreviewPaneElement] = useState<HTMLDivElement | null>(null)
@@ -379,7 +394,9 @@ export function App(): JSX.Element {
     totalLines: stats.lines
   }
   // With both panes on screen the font control follows the pane last touched.
-  const fontTarget: 'editor' | 'preview' = splitActive ? splitFocus : mode === 'edit' ? 'editor' : 'preview'
+  const visualEditor = settings.editorStyle === 'visual' && mode === 'edit'
+  visualActiveRef.current = visualEditor
+  const fontTarget: 'editor' | 'preview' = visualEditor ? 'preview' : splitActive ? splitFocus : mode === 'edit' ? 'editor' : 'preview'
   const activeFontSize = fontTarget === 'editor' ? settings.editorFontSize : settings.previewFontSize
   const defaultFontSize = fontTarget === 'editor' ? DEFAULT_EDITOR_FONT_SIZE : DEFAULT_PREVIEW_FONT_SIZE
   const tabs = useMemo<DocumentTabItem[]>(
@@ -454,6 +471,7 @@ export function App(): JSX.Element {
 
   const checkForUpdate = useCallback(() => {
     setDismissedUpdate(null)
+    setUpdateState((current) => ({ ...current, status: 'checking' }))
     void window.api.checkForUpdate().then(setUpdateState)
   }, [])
 
@@ -689,6 +707,24 @@ export function App(): JSX.Element {
   }, [activeDoc, dirty, hasDoc, t])
 
   // --- Unsaved-changes guard --------------------------------------------
+  const [presentation, setPresentation] = useState<{ id: string; path: string | null; source: string } | null>(null)
+  const [externalPrompt, setExternalPrompt] = useState<ExternalChangePrompt | null>(null)
+  const externalResolver = useRef<((choice: ExternalChoice) => void) | null>(null)
+  const externalCheckRunning = useRef(false)
+
+  const askExternal = useCallback((prompt: ExternalChangePrompt): Promise<ExternalChoice> => {
+    return new Promise((resolve) => {
+      externalResolver.current = resolve
+      setExternalPrompt(prompt)
+    })
+  }, [])
+
+  const onExternalChoice = useCallback((choice: ExternalChoice) => {
+    setExternalPrompt(null)
+    externalResolver.current?.(choice)
+    externalResolver.current = null
+  }, [])
+
   const askUnsaved = useCallback((): Promise<ConfirmChoice> => {
     return new Promise((resolve) => {
       dialogResolver.current = resolve
@@ -864,6 +900,26 @@ export function App(): JSX.Element {
     [flash, removeDocumentDraft, t]
   )
 
+  /** Replaces a document's text with what is on disk, discarding in-memory edits. */
+  const reloadDocumentFromDisk = useCallback(async (docId: string): Promise<boolean> => {
+    const doc = stateRef.current.documents.find((item) => item.id === docId)
+    if (!doc?.path) return false
+    const res = await window.api.readPath(doc.path)
+    if (!res.ok) {
+      flash(t('notice.openFailed', { error: friendlyErrorMessage(res.error ?? '', t) }), true)
+      return false
+    }
+    editorRef.current?.forgetDocument(docId)
+    setDocuments((prev) =>
+      prev.map((item) =>
+        item.id === docId
+          ? { ...item, content: res.content, stats: getDocumentStats(res.content), revision: item.revision + 1, savedRevision: item.revision + 1 }
+          : item
+      )
+    )
+    return true
+  }, [flash, t])
+
   const saveDocument = useCallback(
     async (docId: string): Promise<boolean> => {
       const doc = stateRef.current.documents.find((item) => item.id === docId)
@@ -881,7 +937,22 @@ export function App(): JSX.Element {
         ? materializeEditorContent() ?? doc.content
         : doc.content
       const savedRevision = doc.revision
-      const res = await window.api.save(doc.path, savedText)
+      let res = await window.api.save(doc.path, savedText)
+      if (!res.ok && res.conflict) {
+        // The file changed (or vanished) outside Maddy: never overwrite silently.
+        const choice = await askExternal({ name: documentName(doc, 'untitled'), kind: 'conflict', mine: savedText, path: doc.path })
+        if (choice === 'reload') {
+          await reloadDocumentFromDisk(docId)
+          return false
+        }
+        if (choice === 'saveas') {
+          const saved = await saveDocumentAs(docId)
+          if (saved) await window.api.acknowledgeExternalChange(doc.path)
+          return saved
+        }
+        if (choice !== 'overwrite') return false
+        res = await window.api.save(doc.path, savedText, true)
+      }
       if (res.ok) {
         const draftRemoved = await removeDocumentDraft(doc)
         setDocuments((prev) =>
@@ -903,7 +974,7 @@ export function App(): JSX.Element {
       flash(t('notice.saveFailed', { error: friendlyErrorMessage(res.error ?? '', t) }), true)
       return false
     },
-    [flash, removeDocumentDraft, saveDocumentAs, t]
+    [askExternal, flash, reloadDocumentFromDisk, removeDocumentDraft, saveDocumentAs, t]
   )
 
   const doSave = useCallback(async (): Promise<boolean> => {
@@ -914,6 +985,56 @@ export function App(): JSX.Element {
     }
     return saveDocument(doc.id)
   }, [flash, saveDocument, t])
+
+  const checkExternalChanges = useCallback(async (): Promise<void> => {
+    if (externalCheckRunning.current) return
+    externalCheckRunning.current = true
+    try {
+      const watched = stateRef.current.documents.filter((doc) => doc.path && !doc.readOnly)
+      if (watched.length === 0) return
+      const changes = await window.api.checkExternalChanges(watched.map((doc) => doc.path as string))
+      for (const change of changes) {
+        const doc = stateRef.current.documents.find((item) => item.path === change.path)
+        if (!doc) continue
+        const name = documentName(doc, 'untitled')
+        const dirty = doc.savedRevision !== doc.revision
+        if (!dirty) {
+          if (change.status === 'modified' && (await reloadDocumentFromDisk(doc.id))) {
+            flash(t('externalChange.reloaded', { name }))
+          } else if (change.status === 'deleted') {
+            flash(t('externalChange.deletedNotice', { name }), true)
+          }
+          await window.api.acknowledgeExternalChange(change.path)
+          continue
+        }
+        setActiveDocId(doc.id)
+        const choice = await askExternal({ name, kind: change.status, mine: doc.id === stateRef.current.activeDocId ? materializeEditorContent() ?? doc.content : doc.content, path: doc.path })
+        if (choice === 'reload' && change.status === 'modified') {
+          await reloadDocumentFromDisk(doc.id)
+        } else if (choice === 'saveas') {
+          await saveDocumentAs(doc.id)
+        }
+        await window.api.acknowledgeExternalChange(change.path)
+      }
+    } finally {
+      externalCheckRunning.current = false
+    }
+  }, [askExternal, flash, reloadDocumentFromDisk, saveDocumentAs, setActiveDocId, t])
+
+  // Outside edits are noticed when the window regains focus, and every few seconds while visible.
+  useEffect(() => {
+    const check = (): void => {
+      if (document.visibilityState === 'visible') void checkExternalChanges()
+    }
+    window.addEventListener('focus', check)
+    document.addEventListener('visibilitychange', check)
+    const timer = window.setInterval(check, 5000)
+    return () => {
+      window.removeEventListener('focus', check)
+      document.removeEventListener('visibilitychange', check)
+      window.clearInterval(timer)
+    }
+  }, [checkExternalChanges])
 
   const confirmUnsavedDocument = useCallback(
     async (docId: string): Promise<'proceed' | 'cancel'> => {
@@ -1241,9 +1362,17 @@ export function App(): JSX.Element {
         content: res.content.replace('<!-- MERMAID_EXAMPLES -->', getExtraMermaidGuideExamples(settings.language)),
         sizeProfile: res.sizeProfile,
         readOnly: true
-      }], 'edit')
-      setSettings((previous) => ({ ...previous, splitView: true }))
-      void window.api.setSettings({ splitView: true })
+      }], 'view')
+    }
+    else flash(t('notice.openFailed', { error: friendlyErrorMessage(res.error ?? '', t) }), true)
+  }, [addDocuments, flash, materializeEditorContent, settings.language, t])
+
+  const doManual = useCallback(async () => {
+    const res = await window.api.readSample(settings.language === 'it' ? 'user-manual.it.md' : 'user-manual.en.md')
+    if (res.ok) {
+      materializeEditorContent()
+      setAboutOpen(false)
+      addDocuments([{ path: res.path, content: res.content, sizeProfile: res.sizeProfile, readOnly: true }], 'view')
     }
     else flash(t('notice.openFailed', { error: friendlyErrorMessage(res.error ?? '', t) }), true)
   }, [addDocuments, flash, materializeEditorContent, settings.language, t])
@@ -1366,12 +1495,16 @@ export function App(): JSX.Element {
     void closeDocuments(stateRef.current.documents.map((doc) => doc.id))
   }, [closeDocuments])
 
+  // `file.md#heading` links: remember the heading and scroll to it once that document's outline is ready.
+  const pendingFragmentRef = useRef<string | null>(null)
+  const [fragmentTick, setFragmentTick] = useState(0)
+
   const scrollToHeading = useCallback((id: string) => {
     if (mode === 'edit') {
       const line = outlineRef.current.find((item) => item.id === id)?.sourceLine
       if (line === undefined) return
       scrollOwnerRef.current = 'editor'
-      editorRef.current?.cancelScrollSync()
+      scrollSource()?.cancelScrollSync()
       setEditorHeadingRequest((previous) => ({ line, request: (previous?.request ?? 0) + 1 }))
       setActiveHeadingId(id)
       return
@@ -1527,7 +1660,7 @@ export function App(): JSX.Element {
   // Search navigation originates in the toolbar, outside the panes' input handlers.
   useEffect(() => {
     scrollOwnerRef.current = mode === 'edit' ? 'editor' : 'preview'
-    editorRef.current?.cancelScrollSync()
+    scrollSource()?.cancelScrollSync()
   }, [activeDocId, mode, searchTerm, activeSearchIndex, splitActive])
 
   /**
@@ -1544,7 +1677,7 @@ export function App(): JSX.Element {
 
     const pane = previewPaneRef.current
     if (!pane) return
-    const editorAtBottom = editorRef.current?.isScrolledToBottom() ?? false
+    const editorAtBottom = scrollSource()?.isScrolledToBottom() ?? false
     if (virtualized && editorAtBottom) {
       syncedHeadingRef.current = null
       const top = Math.max(0, pane.scrollHeight - pane.clientHeight)
@@ -1573,8 +1706,7 @@ export function App(): JSX.Element {
   const syncEditorToPreviewScroll = useCallback(() => {
     const { active, headingLines, totalLines } = splitSyncRef.current
     const pane = previewPaneRef.current
-    const editor = editorRef.current
-    if (!active || !pane || !editor) return
+    if (!active || !pane || !scrollSource()) return
     if (!claimScrollOwner('preview')) return
 
     const line = editorLineForPreviewTop(pane.scrollTop, splitAnchorsFor(pane, headingLines), {
@@ -1583,20 +1715,20 @@ export function App(): JSX.Element {
       totalLines
     })
     editorTopLineRef.current = line
-    editor.scrollToLine(line)
+    scrollSource()?.scrollToLine(line)
   }, [claimScrollOwner, splitAnchorsFor])
 
   const onSplitScrollIntent = useCallback((pane: 'editor' | 'preview') => {
     scrollOwnerRef.current = pane
     syncedHeadingRef.current = null
-    if (pane === 'editor') editorRef.current?.cancelScrollSync()
+    if (pane === 'editor') scrollSource()?.cancelScrollSync()
     window.cancelAnimationFrame(scrollIntentFrameRef.current)
     // A thumb click may not produce a scroll event. Reconcile from the chosen
     // pane anyway, after the native control has applied its initial movement.
     scrollIntentFrameRef.current = window.requestAnimationFrame(() => {
       scrollIntentFrameRef.current = 0
       if (pane === 'editor') {
-        syncPreviewToEditorLine(editorRef.current?.getTopVisibleLine() ?? editorTopLineRef.current)
+        syncPreviewToEditorLine(scrollSource()?.getTopVisibleLine() ?? editorTopLineRef.current)
       } else {
         syncEditorToPreviewScroll()
       }
@@ -1642,7 +1774,7 @@ export function App(): JSX.Element {
     const frame = window.requestAnimationFrame(() => {
       splitAnchorsRef.current = null
       scrollOwnerRef.current = 'editor'
-      syncPreviewToEditorLine(editorRef.current?.getTopVisibleLine() ?? editorTopLineRef.current)
+      syncPreviewToEditorLine(scrollSource()?.getTopVisibleLine() ?? editorTopLineRef.current)
     })
     return () => window.cancelAnimationFrame(frame)
   }, [
@@ -1655,12 +1787,14 @@ export function App(): JSX.Element {
   // entry is re-derived from the current viewport top instead of waiting for the next scroll.
   useEffect(() => {
     if (mode !== 'edit' || splitActive) return
-    updateActiveHeadingFromEditorLine(editorRef.current?.getTopVisibleLine() ?? 0)
+    updateActiveHeadingFromEditorLine(scrollSource()?.getTopVisibleLine() ?? 0)
   }, [activeDocId, editorOutline, mode, outlineVisible, splitActive, updateActiveHeadingFromEditorLine])
 
-  const openSettings = useCallback(() => {
+  const [settingsInitialTab, setSettingsInitialTab] = useState<'general' | 'shortcuts'>('general')
+  const openSettings = useCallback((tab: 'general' | 'shortcuts' = 'general') => {
     setExportDialogFormat(null)
     setAboutOpen(false)
+    setSettingsInitialTab(tab)
     setSettingsOpen(true)
   }, [])
 
@@ -1737,6 +1871,17 @@ export function App(): JSX.Element {
     return false
   }, [])
 
+  useEffect(() => {
+    const wanted = pendingFragmentRef.current
+    if (!wanted || !activeDoc) return
+    let decoded = wanted
+    try { decoded = decodeURIComponent(wanted) } catch { /* keep raw */ }
+    const item = outline.find((entry) => entry.id === wanted || entry.id === decoded || entry.id === decoded.toLowerCase())
+    if (!item) return
+    pendingFragmentRef.current = null
+    window.setTimeout(() => scrollToHeading(item.id), 80)
+  }, [activeDoc, fragmentTick, outline, scrollToHeading])
+
   // Font size follows the visible pane: preview in view mode, source editor in edit mode, and
   // the pane last touched while the split view shows both.
   const changeFontSize = useCallback(
@@ -1759,158 +1904,303 @@ export function App(): JSX.Element {
     void document.documentElement.requestFullscreen()
   }, [])
 
+  // --- Command registry: keyboard shortcuts, command palette, toolbar -----------------------
+  const [zenMode, setZenMode] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [caretContext, setCaretContext] = useState<EditorCaretContext>({ inTable: false, selection: null })
+  const caretInTableRef = useRef(false)
+  caretInTableRef.current = caretContext.inTable
+  const bindings = useMemo(() => buildBindings(settings.shortcuts), [settings.shortcuts])
+
+  const copyAs = useCallback(
+    async (kind: 'markdown' | 'html' | 'text'): Promise<void> => {
+      const s = stateRef.current
+      const doc = s.activeDoc
+      if (!doc) {
+        flash(t('notice.noDocument'), true)
+        return
+      }
+      try {
+        const selected = s.mode === 'edit' ? editorRef.current?.getSelectedText() ?? '' : ''
+        const wholeDocument = materializeEditorContent() ?? doc.content
+        const source = selected.trim() ? selected : wholeDocument
+        if (kind === 'markdown') {
+          await writeClipboard({ text: source })
+        } else {
+          const rendered = await renderMarkdownInWorker(source, { documentPath: doc.path })
+          const { html } = await inlineLocalImages(rendered, doc.id)
+          const text = htmlToPlainText(html)
+          await writeClipboard(kind === 'html' ? { text, html } : { text })
+        }
+        flash(t(kind === 'markdown' ? 'notice.copiedMarkdown' : kind === 'html' ? 'notice.copiedHtml' : 'notice.copiedText'))
+      } catch (error) {
+        flash(t('notice.copyFailed', { error: friendlyErrorMessage(error instanceof Error ? error.message : String(error), t) }), true)
+      }
+    },
+    [flash, materializeEditorContent, t]
+  )
+
+  // --- Images: pasted / dropped pictures become files beside the document ---------------------
+  const insertImages = useCallback(
+    async (sources: Array<{ file: File } | { sourcePath: string }>): Promise<void> => {
+      const s = stateRef.current
+      const doc = s.activeDoc
+      if (!doc || !editorRef.current || doc.readOnly) {
+        flash(t('notice.imageNeedsEditor'), true)
+        return
+      }
+      if (!doc.path) {
+        flash(t('notice.imageNeedsSave'), true)
+        return
+      }
+      const dir = settings.attachmentsDir || 'assets'
+      const lines: string[] = []
+      for (const source of sources) {
+        let result: { ok: boolean; reference?: string; error?: string }
+        let label: string
+        if ('file' in source) {
+          const ext = extensionForMime(source.file.type)
+          if (!ext) continue
+          label = fileStem(source.file.name || 'image')
+          result = await window.api.savePastedImage(doc.path, dir, ext, source.file.name ? fileStem(source.file.name) : 'image', new Uint8Array(await source.file.arrayBuffer()))
+        } else {
+          label = fileStem(source.sourcePath)
+          result = await window.api.importImage(doc.path, source.sourcePath, dir)
+        }
+        if (result.ok && result.reference) lines.push(imageMarkdown(result.reference, label === 'image' ? '' : label))
+        else flash(t('notice.imageFailed', { error: friendlyErrorMessage(result.error ?? '', t) }), true)
+      }
+      if (lines.length === 0) return
+      if (visualRef.current) visualRef.current.insertBlockMarkdown(lines.join('\n\n'))
+      else editorRef.current?.insertText(lines.join('\n'))
+      flash(t('notice.imageAdded', { count: lines.length, dir }))
+    },
+    [flash, settings.attachmentsDir, t]
+  )
+
+  // Resizing from the read-only preview: switch to the Visual editor, then apply the change there.
+  const pendingResize = useRef<{ index: number; widthPercent: number; total: number } | null>(null)
+  const resizeImageFromPreviewRef = useRef<(index: number, widthPercent: number, total: number) => void>(() => {})
+  // Unused attachments: the files in the images folder that the document never mentions.
+  const [attachmentCleanup, setAttachmentCleanup] = useState<{ docPath: string; folder: string; files: AttachmentFile[] } | null>(null)
+  const cleanAttachments = useCallback(async (): Promise<void> => {
+    const doc = stateRef.current.activeDoc
+    if (!doc?.path || doc.readOnly) { flash(t('attachments.needsFile'), true); return }
+    const folder = settings.attachmentsDir || 'assets'
+    const listed = await window.api.listAttachments(doc.path, folder)
+    if (!listed.ok || !listed.files) { flash(t('attachments.failed', { error: friendlyErrorMessage(listed.error ?? '', t) }), true); return }
+    const source = stateRef.current.mode === 'edit' ? editorRef.current?.getContent() ?? doc.content : doc.content
+    const unused = unusedAttachments(source, listed.files)
+    if (unused.length === 0) { flash(t('attachments.none', { folder })); return }
+    setAttachmentCleanup({ docPath: doc.path, folder, files: unused })
+  }, [flash, settings.attachmentsDir, t])
+  const deleteChosenAttachments = async (names: string[]): Promise<void> => {
+    const job = attachmentCleanup
+    setAttachmentCleanup(null)
+    if (!job) return
+    const result = await window.api.deleteAttachments(job.docPath, job.folder, names)
+    if (result.ok) flash(t('attachments.deleted', { count: result.removed ?? 0 }))
+    else flash(t('attachments.failed', { error: friendlyErrorMessage(result.error ?? '', t) }), true)
+  }
+
+  const resizeImageFromPreview = useCallback(
+    (index: number, widthPercent: number, total: number): void => {
+      const editor = editorRef.current
+      if (!editor) {
+        if (stateRef.current.mode !== 'view' || stateRef.current.activeDoc?.readOnly) return
+        pendingResize.current = { index, widthPercent, total }
+        changeSettings({ editorStyle: 'visual' })
+        setModeSafe('edit')
+        let tries = 0
+        const wait = (): void => {
+          if (!pendingResize.current) return
+          if (editorRef.current) {
+            const job = pendingResize.current
+            pendingResize.current = null
+            resizeImageFromPreviewRef.current(job.index, job.widthPercent, job.total)
+          } else if (tries++ < 40) window.setTimeout(wait, 100)
+          else pendingResize.current = null
+        }
+        window.setTimeout(wait, 100)
+        return
+      }
+      const text = editor.getContent()
+      // The n-th rendered image must be the n-th image of the source; otherwise do nothing rather than guess.
+      if (listImageRanges(text).length !== total) {
+        flash(t('notice.imageResizeUnavailable'), true)
+        return
+      }
+      const edit = resizeImageByIndex(text, index, widthPercent)
+      if (edit) editor.applyEdit(edit)
+    },
+    [flash, t]
+  )
+
+  resizeImageFromPreviewRef.current = resizeImageFromPreview
+
+  // --- Links between Markdown files, with back / forward -------------------------------------
+  const navRef = useRef<{ back: string[]; forward: string[] }>({ back: [], forward: [] })
+  const openLinkedDocument = useCallback(
+    async (fileUrl: string): Promise<void> => {
+      const hashIndex = fileUrl.indexOf('#')
+      const fragment = hashIndex >= 0 ? fileUrl.slice(hashIndex + 1) : ''
+      const target = await window.api.authorizeLinkedDocument(fileUrl.split('#')[0])
+      if (!target.ok || !target.path) {
+        flash(t('notice.openFailed', { error: friendlyErrorMessage(target.error ?? '', t) }), true)
+        return
+      }
+      const s = stateRef.current
+      const previous = s.activeDocId
+      const samePath = (a: string, b: string): boolean => a.replace(/\\/g, '/').toLowerCase() === b.replace(/\\/g, '/').toLowerCase()
+      const existing = s.documents.find((d) => d.path && samePath(d.path, target.path as string))
+      if (existing) selectDocument(existing.id)
+      else await openPaths([target.path])
+      pendingFragmentRef.current = fragment || null
+      setFragmentTick((n) => n + 1)
+      if (previous) navRef.current = { back: [...navRef.current.back, previous].slice(-50), forward: [] }
+    },
+    [flash, openPaths, selectDocument, t]
+  )
+  const navigate = (direction: 'back' | 'forward'): void => {
+    const s = stateRef.current
+    const nav = navRef.current
+    const from = direction === 'back' ? nav.back : nav.forward
+    const open = new Set(s.documents.map((d) => d.id))
+    while (from.length > 0 && !open.has(from[from.length - 1])) from.pop()
+    const next = from.pop()
+    if (!next) return
+    const other = direction === 'back' ? nav.forward : nav.back
+    if (s.activeDocId) other.push(s.activeDocId)
+    selectDocument(next)
+  }
+  const canNavigate = (direction: 'back' | 'forward'): boolean => {
+    const open = new Set(stateRef.current.documents.map((d) => d.id))
+    return (direction === 'back' ? navRef.current.back : navRef.current.forward).some((id) => open.has(id))
+  }
+
+  const isCommandEnabled = (id: string): boolean => {
+    const definition = COMMAND_BY_ID.get(id)
+    const s = stateRef.current
+    if (!definition) return false
+    if (id === 'nav.back' || id === 'nav.forward') return canNavigate(id === 'nav.back' ? 'back' : 'forward')
+    const panelOpen = s.exportDialogOpen || s.settingsOpen || s.aboutOpen
+    switch (definition.scope) {
+      case 'app': return true
+      case 'document': return s.hasDoc
+      case 'editor': return s.hasDoc && s.mode === 'edit' && !s.activeDoc?.readOnly && !panelOpen
+      case 'table': return s.hasDoc && s.mode === 'edit' && !s.activeDoc?.readOnly && !panelOpen && (caretInTableRef.current || visualActiveRef.current)
+    }
+  }
+
+  const runCommand = (id: string): void => {
+    const s = stateRef.current
+    switch (id) {
+      case 'file.new': doNew(); return
+      case 'file.open': void doOpen(); return
+      case 'file.save': if (s.activeDoc) void saveDocument(s.activeDoc.id); else flash(t('notice.noDocument'), true); return
+      case 'file.saveAs': if (s.activeDoc) void saveDocumentAs(s.activeDoc.id); else flash(t('notice.noDocument'), true); return
+      case 'file.close': if (s.activeDocId) void closeDocument(s.activeDocId); return
+      case 'file.exportPdf': openExportDialog('pdf'); return
+      case 'file.exportHtml': openExportDialog('html'); return
+      case 'file.exportPng': openExportDialog('png'); return
+      case 'file.quit': window.api.requestQuit(); return
+      case 'doc.next': selectAdjacentDocument(1); return
+      case 'doc.prev': selectAdjacentDocument(-1); return
+      case 'nav.back': navigate('back'); return
+      case 'nav.forward': navigate('forward'); return
+      case 'view.toggleMode': toggleMode(); return
+      case 'view.toggleSplit': toggleSplitView(); return
+      case 'view.presentation':
+        if (s.activeDoc) setPresentation({ id: s.activeDoc.id, path: s.activeDoc.path, source: materializeEditorContent() ?? s.activeDoc.content })
+        return
+      case 'view.visualEditor': changeSettings({ editorStyle: 'visual' }); setModeSafe('edit'); return
+      case 'view.codeEditor': changeSettings({ editorStyle: 'code' }); setModeSafe('edit'); return
+      case 'view.toggleOutline': toggleOutline(); return
+      case 'view.fullscreen': toggleFullscreen(); return
+      case 'view.zen':
+        if (!zenMode) flash(t('notice.zenHint'))
+        setZenMode(!zenMode)
+        return
+      case 'view.focusMode': changeSettings({ focusMode: !settings.focusMode }); return
+      case 'view.typewriterMode': changeSettings({ typewriterMode: !settings.typewriterMode }); return
+      case 'view.zoomIn': changeFontSize(activeFontSize + 1); return
+      case 'view.zoomOut': changeFontSize(activeFontSize - 1); return
+      case 'view.zoomReset': changeFontSize(defaultFontSize); return
+      case 'view.toggleTheme': toggleMdTheme(); return
+      case 'edit.find': focusSearch(); return
+      case 'edit.replace': focusReplace(); return
+      case 'edit.findNext': doFindNext(); return
+      case 'edit.findPrevious': doFindPrevious(); return
+      case 'edit.copyMarkdown': void copyAs('markdown'); return
+      case 'edit.copyHtml': void copyAs('html'); return
+      case 'edit.copyText': void copyAs('text'); return
+      case 'attachments.clean': void cleanAttachments(); return
+      case 'app.palette': setPaletteOpen(true); return
+      case 'app.shortcuts': openSettings('shortcuts'); return
+      case 'app.settings': openSettings(); return
+      case 'app.about': toggleAbout(); return
+      default:
+        if (id.startsWith('format.') || id.startsWith('table.') || id.startsWith('image.')) {
+          if (visualEditor ? !visualRef.current?.runCommand(id) : !editorRef.current?.runCommand(id)) flash(t(id === 'format.frontMatter' ? 'notice.frontMatterExists' : id.startsWith('image.') ? 'notice.noImageOnLine' : id.startsWith('table.') && id !== 'table.insert' ? 'notice.notInTable' : 'notice.editorOnly'), true)
+        }
+    }
+  }
+  const runCommandRef = useRef(runCommand)
+  runCommandRef.current = runCommand
+  const isCommandEnabledRef = useRef(isCommandEnabled)
+  isCommandEnabledRef.current = isCommandEnabled
+  const keyboardStateRef = useRef({ dialogOpen, paletteOpen, zenMode, bindings })
+  keyboardStateRef.current = { dialogOpen, paletteOpen, zenMode, bindings }
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.isComposing || dialogOpen) return
-
-      const key = event.key.toLowerCase()
-      const primary = event.ctrlKey || event.metaKey
-      // A layout like pt-BR's ABNT2 produces `\` (and other symbols) through AltGr, which
-      // Chromium reports as Ctrl+Alt. Never consume that text input as an app shortcut.
-      const altGraph = typeof event.getModifierState === 'function' && event.getModifierState('AltGraph')
-      const onlyPrimary = primary && !event.altKey && !altGraph
+      const k = keyboardStateRef.current
+      if (event.isComposing || k.dialogOpen || k.paletteOpen || document.documentElement.dataset.recordingShortcut || document.documentElement.dataset.presenting) return
 
       if (event.key === 'Escape') {
         event.preventDefault()
-        closeActivePanel()
+        if (k.zenMode) setZenMode(false)
+        else closeActivePanel()
         return
       }
 
-      if (event.key === 'F3') {
-        event.preventDefault()
-        if (event.shiftKey) doFindPrevious()
-        else doFindNext()
-        return
-      }
+      // A layout like pt-BR's ABNT2 produces `\` (and other symbols) through AltGr, which
+      // Chromium reports as Ctrl+Alt. Never consume that text input as an app shortcut.
+      const altGraph = typeof event.getModifierState === 'function' && event.getModifierState('AltGraph')
+      if (altGraph || (event.ctrlKey && event.altKey)) return
+      // Plain typing stays typing: shortcuts need Ctrl/Cmd, or are function keys.
+      // Alt+Arrow (back / forward between linked documents) is the one exception, and only outside the editor.
+      const altArrow = event.altKey && !event.ctrlKey && !event.metaKey && /^Arrow(Left|Right)$/.test(event.key) && !(event.target instanceof Element && event.target.closest('.cm-editor, input, textarea'))
+      if (!(event.ctrlKey || event.metaKey) && !/^F\d+$/.test(event.key) && !altArrow) return
 
-      if (event.key === 'F11') {
-        event.preventDefault()
-        toggleFullscreen()
-        return
-      }
-
-      if (!onlyPrimary) return
-
-      if (key === 'n') {
-        event.preventDefault()
-        doNew()
-        return
-      }
-      if (key === 'o') {
-        event.preventDefault()
-        void doOpen()
-        return
-      }
-      if (key === 's') {
-        event.preventDefault()
-        const doc = stateRef.current.activeDoc
-        if (!doc) {
-          flash(t('notice.noDocument'), true)
-          return
-        }
-        if (event.shiftKey) void saveDocumentAs(doc.id)
-        else void saveDocument(doc.id)
-        return
-      }
-      if (key === 'w') {
-        event.preventDefault()
-        const id = stateRef.current.activeDocId
-        if (id) void closeDocument(id)
-        return
-      }
-      if (event.key === 'Tab') {
-        event.preventDefault()
-        selectAdjacentDocument(event.shiftKey ? -1 : 1)
-        return
-      }
-      if (key === 'f' && !event.shiftKey) {
-        event.preventDefault()
-        focusSearch()
-        return
-      }
-      if (key === 'h' && !event.shiftKey) {
-        event.preventDefault()
-        focusReplace()
-        return
-      }
-      // Alternate binding for the same find next/previous F3 already drives. CodeMirror's own
-      // search keymap claims Mod-g, so the editor drops that binding (see Editor.tsx's
-      // `appOwnedSearchKeys`) and this handler is what actually answers it.
-      if (key === 'g') {
-        event.preventDefault()
-        if (event.shiftKey) doFindPrevious()
-        else doFindNext()
-        return
-      }
-      if (key === 'e' && event.shiftKey) {
-        event.preventDefault()
-        openExportDialog('pdf')
-        return
-      }
-      if (key === 'e') {
-        event.preventDefault()
-        toggleMode()
-        return
-      }
-      if (key === '\\') {
-        event.preventDefault()
-        toggleSplitView()
-        return
-      }
-      if (key === ',') {
-        event.preventDefault()
-        openSettings()
-        return
-      }
-      if (key === 'q') {
-        event.preventDefault()
-        // Not `window.close()`: on macOS that only closes this window, and the app stays
-        // running in the dock — this goes through the same guard as the native Quit menu.
-        window.api.requestQuit()
-        return
-      }
-      if (key === '+' || key === '=') {
-        event.preventDefault()
-        changeFontSize(activeFontSize + 1)
-        return
-      }
-      if (key === '-') {
-        event.preventDefault()
-        changeFontSize(activeFontSize - 1)
-        return
-      }
-      if (key === '0') {
-        event.preventDefault()
-        changeFontSize(defaultFontSize)
-      }
+      const id = matchCommand(event, k.bindings)
+      if (!id || !isCommandEnabledRef.current(id)) return
+      const definition = COMMAND_BY_ID.get(id)
+      // Editor commands only apply while the caret is in the source editor.
+      // (In the Visual editor they apply while the focus is on the blocks or inside a rich-text block, not in a form field.)
+      if ((definition?.scope === 'editor' || definition?.scope === 'table') && !(event.target instanceof Element && (event.target.closest('.cm-editor') || (visualActiveRef.current && event.target.closest('.visual-editor') && !event.target.closest('input, textarea'))))) return
+      event.preventDefault()
+      event.stopPropagation()
+      runCommandRef.current(id)
     }
 
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [
-    activeFontSize,
-    changeFontSize,
-    closeActivePanel,
-    closeDocument,
-    dialogOpen,
-    doFindNext,
-    doFindPrevious,
-    doNew,
-    doOpen,
-    flash,
-    focusReplace,
-    focusSearch,
-    openExportDialog,
-    openSettings,
-    saveDocument,
-    saveDocumentAs,
-    defaultFontSize,
-    selectAdjacentDocument,
-    t,
-    toggleFullscreen,
-    toggleMode,
-    toggleSplitView
-  ])
+    // Capture phase: a registered shortcut must win over CodeMirror's own keymap.
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [closeActivePanel])
+
+  const paletteEntries = paletteOpen
+    ? COMMANDS.map((command) => {
+        const accelerator = shortcutsFor(command.id, settings.shortcuts)[0]
+        return {
+          id: command.id,
+          label: t(`commands.${command.id}`),
+          group: t(`commandGroups.${command.group}`),
+          shortcut: accelerator ? formatAccelerator(accelerator, /mac/i.test(navigator.platform)) : '',
+          enabled: isCommandEnabled(command.id)
+        }
+      })
+    : []
 
   // --- Wire main-process requests + pushed documents --------------------
   useEffect(() => {
@@ -1995,9 +2285,12 @@ export function App(): JSX.Element {
       setDragging(false)
     } else {
       setDragging(false)
-      if (event.paths.length > 0) void openPaths(event.paths)
+      const images = event.paths.filter(isImageFileName)
+      const documents = event.paths.filter((path) => !isImageFileName(path))
+      if (documents.length > 0) void openPaths(documents)
+      if (images.length > 0) void insertImages(images.map((sourcePath) => ({ sourcePath })))
     }
-  }), [openPaths])
+  }), [insertImages, openPaths])
 
   const title = hasDoc
     ? `${dirty ? `${t('app.modifiedMarker')} ` : ''}${activeDoc ? documentName(activeDoc, t('app.untitled')) : ''}`
@@ -2018,6 +2311,8 @@ export function App(): JSX.Element {
       onActiveHeadingChange={setActiveHeadingId}
       settings={settings}
       onOpenLocalPath={(fileUrl) => void openLocalPath(fileUrl)}
+      onOpenLinkedDocument={(fileUrl) => void openLinkedDocument(fileUrl)}
+      onResizeImage={(mode === 'edit' && settings.splitView) || (mode === 'view' && !activeDoc?.readOnly) ? resizeImageFromPreview : undefined}
       onPreviewHeadingsChange={setPreviewHeadings}
       onPaneElement={setPreviewPane}
     />
@@ -2025,7 +2320,7 @@ export function App(): JSX.Element {
 
   return (
     <div
-      className="app"
+      className={`app ${zenMode ? 'app--zen' : ''}`}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => e.preventDefault()}
     >
@@ -2039,6 +2334,8 @@ export function App(): JSX.Element {
         aboutOpen={aboutOpen}
         theme={mdTheme}
         onSetMode={setModeSafe}
+        editorStyle={settings.editorStyle}
+        onSetEditorStyle={(editorStyle) => changeSettings({ editorStyle })}
         onOpen={doOpen}
         onNew={doNew}
         onSave={doSave}
@@ -2069,6 +2366,7 @@ export function App(): JSX.Element {
         onExport={openExportDialog}
         onOpenSettings={toggleSettings}
         onOpenAbout={toggleAbout}
+        onOpenPalette={() => setPaletteOpen(true)}
         searchFocusRequest={searchFocusRequest}
         replaceFocusRequest={replaceFocusRequest}
         dismissRequest={topBarDismissRequest}
@@ -2103,6 +2401,8 @@ export function App(): JSX.Element {
             {settingsOpen ? (
               <div className="export-workspace export-workspace--settings">
                 <SettingsDialog
+                  key={settingsInitialTab}
+                  initialTab={settingsInitialTab}
                   settings={settings}
                   onClose={() => setSettingsOpen(false)}
                   onChange={changeSettings}
@@ -2115,6 +2415,7 @@ export function App(): JSX.Element {
                   updateState={updateState}
                   onClose={() => setAboutOpen(false)}
                   onCheckForUpdates={checkForUpdate}
+                  onOpenManual={() => void doManual()}
                 />
               </div>
             ) : !hasDoc ? (
@@ -2145,8 +2446,18 @@ export function App(): JSX.Element {
                 onScrollIntent={onSplitScrollIntent}
                 editor={
                   <Suspense fallback={null}>
+                    {!zenMode && !visualEditor && (
+                      <FormatToolbar
+                        shortcuts={settings.shortcuts}
+                        inTable={caretContext.inTable}
+                        readOnly={activeDoc.readOnly}
+                        onCommand={(id) => runCommandRef.current(id)}
+                      />
+                    )}
                     <Editor
                       ref={editorRef}
+                      hidden={visualEditor}
+                      onPasteImages={(files) => void insertImages(files.map((file) => ({ file })))}
                       documentId={activeDoc.id}
                       documentIds={documentIds}
                       value={content}
@@ -2165,17 +2476,48 @@ export function App(): JSX.Element {
                       onOutlineChange={updateEditorOutline}
                       onBlur={() => void persistDraftDocument(activeDoc.id)}
                       onVisibleLineChange={onEditorVisibleLineChange}
+                      spellcheck={settings.spellcheck}
+                      language={settings.spellcheckLanguage || settings.language}
+                      focusMode={settings.focusMode}
+                      typewriterMode={settings.typewriterMode}
+                      onCaretContextChange={setCaretContext}
                     />
+                    {visualEditor && (
+                      <VisualEditor
+                        ref={visualRef}
+                        documentId={activeDoc.id}
+                        documentPath={activeDoc.path}
+                        value={content}
+                        editor={editorRef}
+                        readOnly={activeDoc.readOnly}
+                        theme={mdTheme}
+                        fontFamily={settings.previewFontFamily}
+                        fontSize={settings.previewFontSize}
+                        lineHeight={settings.previewLineHeight}
+                        readingWidth={settings.previewWidth}
+                        headingToReveal={editorHeadingRequest}
+                        searchTerm={debouncedSearchTerm}
+                        activeSearchIndex={activeSearchIndex}
+                        onVisibleLineChange={onEditorVisibleLineChange}
+                        focusMode={settings.focusMode}
+                        typewriterMode={settings.typewriterMode}
+                        onOpenLinkedDocument={(fileUrl) => void openLinkedDocument(fileUrl)}
+                        onOpenLocalPath={(fileUrl) => void openLocalPath(fileUrl)}
+                      />
+                    )}
                   </Suspense>
                 }
                 preview={previewPane}
               />
             )}
           </div>
+        {hasDoc && mode === 'edit' && outlineVisible && settings.outlineMinimap && !settingsOpen && !aboutOpen && !exportDialogFormat && (
+          <OutlineMinimap items={outline} totalLines={stats.lines} activeId={activeHeadingId} label={t('outline.minimap')} source={content} onSelect={scrollToHeading} />
+        )}
         </main>
       </div>
 
-      <StatusBar hasDoc={hasDoc} stats={stats} onGuide={doGuide} />
+      <StatusBar hasDoc={hasDoc} stats={{ ...stats, characters: stats.length }} selection={mode === 'edit' ? caretContext.selection : null} onGuide={doGuide} />
 
       {dragging && <div className="drop-overlay">{t('welcome.dropHint')}</div>}
       {dismissedUpdate !== updateKey && (
@@ -2202,6 +2544,10 @@ export function App(): JSX.Element {
       )}
       {notice && <div className={`notice ${notice.error ? 'notice--error' : ''}`}>{notice.text}</div>}
       {dialogOpen && <ConfirmDialog onChoice={onDialogChoice} />}
+      {attachmentCleanup && <AttachmentsDialog folder={attachmentCleanup.folder} files={attachmentCleanup.files} onDelete={(names) => void deleteChosenAttachments(names)} onClose={() => setAttachmentCleanup(null)} />}
+      {paletteOpen && <CommandPalette entries={paletteEntries} onRun={(id) => runCommandRef.current(id)} onClose={() => setPaletteOpen(false)} />}
+      {presentation && <Presentation documentId={presentation.id} documentPath={presentation.path} source={presentation.source} onClose={() => setPresentation(null)} />}
+      {externalPrompt && <ExternalChangeDialog prompt={externalPrompt} onChoice={onExternalChoice} />}
     </div>
   )
 }

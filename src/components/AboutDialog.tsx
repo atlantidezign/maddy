@@ -10,12 +10,13 @@ interface AboutDialogProps {
   updateState: UpdateState
   onClose: () => void
   onCheckForUpdates: () => void
+  onOpenManual: () => void
 }
 
-export function AboutDialog({ version, updateState, onClose, onCheckForUpdates }: AboutDialogProps): JSX.Element {
+export function AboutDialog({ version, updateState, onClose, onCheckForUpdates, onOpenManual }: AboutDialogProps): JSX.Element {
   const { t } = useTranslation()
   const checking = updateState.status === 'checking'
-  const checkDisabled = ['unsupported', 'checking', 'available'].includes(updateState.status)
+  const checkDisabled = ['unsupported', 'checking'].includes(updateState.status)
 
   const updateStatus =
     updateState.status === 'checking'
@@ -24,8 +25,12 @@ export function AboutDialog({ version, updateState, onClose, onCheckForUpdates }
         ? t('aboutDialog.updateCurrent', { version: updateState.currentVersion })
         : updateState.status === 'available'
           ? t('aboutDialog.updateAvailable', { version: updateState.version })
-          : updateState.status === 'error'
-            ? t('aboutDialog.updateFailed')
+          : updateState.status === 'none'
+            ? t('aboutDialog.updateNone', { version: updateState.currentVersion })
+            : updateState.status === 'offline'
+            ? t('aboutDialog.updateOffline')
+            : updateState.status === 'error'
+            ? t('aboutDialog.updateFailed', { error: updateState.error ?? '' })
             : updateState.status === 'unsupported'
               ? t('aboutDialog.updateUnsupported')
               : t('aboutDialog.updateIdle', { version: updateState.currentVersion })
@@ -47,10 +52,15 @@ export function AboutDialog({ version, updateState, onClose, onCheckForUpdates }
           <div className="about-dialog__hero-content">
             <p className="about-dialog__eyebrow">{t('aboutDialog.application')}</p>
             <h3 className="about-dialog__name">Maddy</h3>
-            <p className="about-dialog__eyebrow">INSANELY FAST MARKDOWN EDITOR</p>
+            <p className="about-dialog__eyebrow">INSANELY FAST (AND USEFUL) MARKDOWN EDITOR</p>
             <span className="about-dialog__badge">{t('aboutDialog.version', { version })}</span>
           </div>
         </section>
+
+        <div className="about-dialog__manual">
+          <span className="about-dialog__text about-dialog__text--muted">{t('aboutDialog.manualBody')}</span>
+          <button className="btn btn--primary about-dialog__manual-button" type="button" onClick={onOpenManual}>{t('aboutDialog.manualOpen')}</button>
+        </div>
 
         <section className="settings-section" aria-labelledby="about-author-heading">
           <h3 className="settings-section__heading" id="about-author-heading">
@@ -99,7 +109,7 @@ export function AboutDialog({ version, updateState, onClose, onCheckForUpdates }
         <div className="about-dialog__update">
           <span className="about-dialog__update-status" aria-live="polite">{updateStatus}</span>
           {updateState.status === 'available' ? (
-            <a className="btn btn--primary" href={RELEASES_URL} target="_blank" rel="noreferrer">
+            <a className="btn btn--primary" href={updateState.url ?? RELEASES_URL} target="_blank" rel="noreferrer">
               <IconRefresh aria-hidden="true" />
               {t('aboutDialog.openReleases')}
             </a>
