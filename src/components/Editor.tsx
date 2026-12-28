@@ -146,6 +146,28 @@ const oneDarkProHighlightStyle = HighlightStyle.define([
 
 const oneDarkProExtensions = [oneDarkProEditorTheme, syntaxHighlighting(oneDarkProHighlightStyle)]
 
+// Light app themes: the editor follows the theme tokens and uses a GitHub-like highlight palette.
+const lightEditorTheme = EditorView.theme({
+  '&': { color: 'var(--text)', backgroundColor: 'var(--bg)' },
+  '.cm-content': { caretColor: 'var(--accent)' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent)' },
+  '.cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in srgb, var(--accent) 22%, transparent)' },
+  '.cm-panels': { color: 'var(--text)', backgroundColor: 'var(--bg-elevated)' },
+  '.cm-gutters': { color: 'var(--text-muted)', backgroundColor: 'var(--bg)', border: 'none' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--accent) 7%, transparent)' }
+}, { dark: false })
+const lightEditorHighlightStyle = HighlightStyle.define([
+  { tag: [tags.heading, tags.keyword, tags.modifier], color: '#d73a49' },
+  { tag: [tags.atom, tags.number, tags.bool], color: '#005cc5' },
+  { tag: [tags.string, tags.special(tags.string)], color: '#032f62' },
+  { tag: [tags.comment, tags.quote], color: '#6a737d', fontStyle: 'italic' },
+  { tag: [tags.typeName, tags.className, tags.labelName], color: '#e36209' },
+  { tag: [tags.definition(tags.name), tags.function(tags.variableName)], color: '#6f42c1' },
+  { tag: [tags.operator, tags.punctuation, tags.separator], color: '#22863a' },
+  { tag: [tags.link, tags.url, tags.escape], color: '#0366d6' }
+])
+const lightEditorExtensions = [lightEditorTheme, syntaxHighlighting(lightEditorHighlightStyle)]
+
 // Formatting shortcuts (bold, italic, links, lists...) live in the command registry
 // (`lib/commands.ts`) and are dispatched by App.tsx, so they can be customized.
 const markdownKeymap = [
@@ -550,7 +572,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ do
             return true
           }
         }),
-        themeCompartment.current.of(theme === 'dark' ? oneDarkProExtensions : []),
+        themeCompartment.current.of(theme === 'dark' ? oneDarkProExtensions : lightEditorExtensions),
         EditorView.updateListener.of((update) => {
           const externalSync = update.transactions.some((transaction) => transaction.annotation(externalContentSync))
           if (update.docChanged || update.viewportChanged) notifyVisibleLine()
@@ -685,7 +707,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor({ do
   // Reconfigure only the theme when it changes.
   useEffect(() => {
     viewRef.current?.dispatch({
-      effects: themeCompartment.current.reconfigure(theme === 'dark' ? oneDarkProExtensions : [])
+      effects: themeCompartment.current.reconfigure(theme === 'dark' ? oneDarkProExtensions : lightEditorExtensions)
     })
   }, [theme])
 

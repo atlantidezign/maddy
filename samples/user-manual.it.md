@@ -132,9 +132,11 @@ Dal pulsante di esportazione o dalla palette: **PDF** (`Ctrl+Shift+E`), **HTML**
 
 - **Tavolozza comandi** (la palette): `Ctrl+Shift+P`, oppure l'icona del comando nel gruppo a destra della barra in alto. Scrivi qualche lettera di ciò che vuoi fare (nella lingua dell'app), muoviti con le frecce e premi `Invio`. La palette elenca solo i comandi eseguibili in quel momento: per esempio i comandi di formattazione e di tabella richiedono un editor e un documento modificabile, quindi non compaiono in Anteprima né nella guida, e quelli di tabella richiedono una tabella selezionata.
 - **Scorciatoie**: Impostazioni, *Scorciatoie* permette di cambiare qualsiasi combinazione di tasti.
-- **Impostazioni** (icona ingranaggio): lingua, caratteri e dimensioni, larghezza pagina, tema, salvataggio automatico, cartella delle immagini, lingua del controllo ortografico, minimappa dell'outline e altro.
+- **Impostazioni** (icona ingranaggio): lingua, caratteri e dimensioni, larghezza pagina, **tema colori**, salvataggio automatico, cartella delle immagini, lingua del controllo ortografico, minimappa dell'outline e altro.
+- **Temi colori (skin)**: Impostazioni → Generale → *Tema colori* cambia l'aspetto di tutta l'app. Scuri: *Default*, *Graphite*, *Ocean*, *Forest*, *Ember*, *Rose*, *Amethyst*; chiari: *Silver*, *Lavender*, *Sky*, *Mint*, *Prism*. La scelta viene ricordata; l'interruttore chiaro/scuro dell'anteprima (tema della pagina) è separato e si adatta al tema.
 - **Info** (icona *i*): versione, autore, controllo aggiornamenti e questo manuale.
 - **Controllo aggiornamenti**: in Info, clicca *Controlla aggiornamenti*. Maddy chiede a GitHub l'ultima release pubblicata solo quando clicchi (all'avvio non controlla nulla) e ti dice se sei aggiornato, se esiste una versione nuova (con un pulsante che apre la sua pagina), se non è ancora stata pubblicata nessuna release o se GitHub non è raggiungibile.
+- **Installare gli aggiornamenti**: quando esiste una versione nuova e questa copia di Maddy può installarla, Info e l'avviso in basso mostrano **Installa e riavvia**. Maddy scarica la nuova versione dalla sua release su GitHub, ne controlla la firma digitale, la installa e si riavvia da solo; le modifiche non salvate tornano dalle bozze di recupero. Se l'installazione non è possibile (ad esempio su Linux fuori dall'AppImage) il pulsante *Aggiorna* apre invece la pagina della release. Non viene scaricato nulla finché non clicchi.
 
 ## Da sapere
 

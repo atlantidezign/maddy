@@ -109,7 +109,7 @@ body {
 .tbtn--active:hover:not(:disabled) {
   color: #fff;
   background: var(--segment-active-bg);
-  box-shadow: 0 2px 8px rgba(91, 43, 179, 0.45);
+  box-shadow: 0 2px 8px var(--tbtn-glow, rgba(91, 43, 179, 0.45));
 }
 
 .tbtn:disabled {
@@ -2382,7 +2382,7 @@ body {
 
 .shortcuts__message {
   margin: 0 0 6px;
-  color: #ff8f8f;
+  color: var(--danger);
   font-size: 13px;
 }
 
@@ -2552,7 +2552,7 @@ body {
 }
 .visual-editor__column { padding-left: 64px; padding-bottom: 160px; }
 .vblock { position: relative; border-radius: 8px; margin: 2px 0; }
-.vblock:hover, .vblock--selected { background: rgba(124, 58, 237, 0.06); }
+.vblock:hover, .vblock--selected { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .vblock--editing { background: transparent; }
 .vblock__view > :first-child { margin-top: 0; }
 .vblock__view > :last-child { margin-bottom: 0; }
@@ -2566,7 +2566,7 @@ body {
   opacity: 0;
   padding: 1px 6px;
   border-radius: 6px;
-  background: rgba(124, 58, 237, 0.2);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
   pointer-events: none;
 }
 .vblock:hover .vblock__tag { opacity: 0.9; }
@@ -2599,7 +2599,7 @@ body {
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
-  background: rgba(124, 58, 237, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   color: inherit;
 }
 .vblock__gutter > button:hover:not(:disabled), .vedit__bar button:hover:not(:disabled), .vmenu button:hover { background: var(--accent); color: #fff; }
@@ -2615,7 +2615,7 @@ body {
   padding: 6px;
   border-radius: 10px;
   background: var(--panel, #1f1830);
-  border: 1px solid rgba(124, 58, 237, 0.4);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 20;
 }
@@ -2627,14 +2627,14 @@ body {
   border: 1px solid var(--accent);
   border-radius: 10px;
   padding: 6px 10px 10px;
-  background: rgba(124, 58, 237, 0.05);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 .vedit__bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; font-size: 12px; }
 .vedit__bar .is-on { background: var(--accent); color: #fff; }
 .vedit__sep { width: 1px; height: 16px; background: rgba(127, 127, 127, 0.4); margin: 0 4px; }
 .vedit__spacer { flex: 1 1 auto; }
 .vedit__done { background: var(--accent) !important; color: #fff !important; }
-.vedit__tag { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; background: rgba(124, 58, 237, 0.25); }
+.vedit__tag { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 25%, transparent); }
 .vedit__note { font-size: 11px; opacity: 0.7; }
 .vedit__lang { width: 110px; height: 24px; border-radius: 6px; border: 1px solid rgba(127, 127, 127, 0.4); background: transparent; color: inherit; padding: 0 6px; }
 .vedit__link { display: flex; gap: 6px; margin-bottom: 6px; }
@@ -2662,7 +2662,7 @@ body {
 .vtable { border-collapse: collapse; width: 100%; }
 .vtable td { border: 1px solid rgba(127, 127, 127, 0.4); padding: 0; }
 .vtable input { width: 100%; box-sizing: border-box; border: 0; background: transparent; color: inherit; font: inherit; padding: 6px 8px; outline: none; }
-.vtable input:focus { background: rgba(124, 58, 237, 0.15); }
+.vtable input:focus { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 .vtable__head input { font-weight: 700; }
 
 /* Focus mode in the Visual editor: every block but the one in use fades back. */
@@ -2674,7 +2674,7 @@ body {
 .vfront__row { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto auto; gap: 6px; align-items: start; }
 .vfront__row input, .vfront__row textarea { background: var(--panel-2, rgba(255,255,255,.06)); color: inherit; border: 1px solid var(--border, rgba(255,255,255,.15)); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 0.9em; min-width: 0; }
 .vfront__row button, .vfront__add { background: transparent; color: inherit; border: 1px solid var(--border, rgba(255,255,255,.15)); border-radius: 8px; padding: 4px 8px; cursor: pointer; }
-.vfront__row button.is-on { background: var(--accent, #7c4dff); color: #fff; }
+.vfront__row button.is-on { background: var(--accent, #7c4dff); color: var(--accent-contrast, #fff); }
 .vfront__add { align-self: flex-start; }
 .vedit__tag { font-size: 0.75em; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 6px; }
 
@@ -2691,3 +2691,28 @@ body {
 .attachments-list__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .attachments-list__size { opacity: 0.6; font-size: 0.85em; }
 .attachments-list__note { opacity: 0.7; font-size: 0.9em; }
+
+/* Light app themes: the white wordmark would vanish on a light background. */
+:root[data-app-theme='silver'] .welcome__logo,
+:root[data-app-theme='lavender'] .welcome__logo,
+:root[data-app-theme='sky'] .welcome__logo,
+:root[data-app-theme='mint'] .welcome__logo {
+  filter: brightness(0) opacity(0.82);
+}
+
+/* Settings: app color theme picker */
+.settings-field--themes { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.theme-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.theme-swatch {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px 6px; cursor: pointer; font: inherit; font-size: 12px;
+  color: var(--modal-text-muted, var(--text-muted)); background: transparent;
+  border: 1px solid var(--modal-border, var(--border)); border-radius: var(--radius-sm);
+}
+.theme-swatch:hover { background: var(--nav-hover-bg); }
+.theme-swatch--active { border-color: var(--accent); color: var(--modal-text, var(--text)); box-shadow: 0 0 0 1px var(--accent); }
+.theme-swatch__chip {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 34px;
+  border-radius: 8px; border: 1px solid rgba(127, 127, 127, 0.35);
+}
+.theme-swatch__dot { width: 16px; height: 16px; border-radius: 50%; }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
 import { IconSettings, IconX } from './icons'
 import { ShortcutsEditor } from './ShortcutsEditor'
+import { COLOR_THEMES } from '@/themes'
 import { PREVIEW_WIDTH_MAX, PREVIEW_WIDTH_MIN, PREVIEW_WIDTH_STEP, type Language, type Settings } from '@/shared'
 
 interface SettingsDialogProps {
@@ -80,6 +81,27 @@ export function SettingsDialog({ settings, onClose, onChange, initialTab = 'gene
                   ))}
                 </select>
               </label>
+
+              <div className="settings-field settings-field--themes" role="radiogroup" aria-label={t('settingsDialog.colorTheme')}>
+                <span className="settings-field__label">{t('settingsDialog.colorTheme')}</span>
+                <div className="theme-picker">
+                  {COLOR_THEMES.map((theme) => (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.colorTheme === theme.id}
+                      className={`theme-swatch${settings.colorTheme === theme.id ? ' theme-swatch--active' : ''}`}
+                      onClick={() => onChange({ colorTheme: theme.id })}
+                    >
+                      <span className="theme-swatch__chip" style={{ background: theme.swatch[0] }}>
+                        <span className="theme-swatch__dot" style={{ background: theme.swatch[1] }} />
+                      </span>
+                      <span className="theme-swatch__name">{t(`colorThemes.${theme.id}`)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <label className="settings-field">
                 <span className="settings-field__label">{t('settingsDialog.autoSave')}</span>

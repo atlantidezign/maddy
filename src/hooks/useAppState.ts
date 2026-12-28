@@ -18,7 +18,7 @@ export interface WorkspaceDocument {
 
 export function useSettingsState() {
   const [settings, setSettings] = useState<Settings>({
-    theme: 'dark', previewTheme: 'dark', language: 'en', previewFontFamily: 'Poppins', previewFontSize: 16, editorFontSize: 14,
+    theme: 'dark', previewTheme: 'dark', colorTheme: 'default', language: 'en', previewFontFamily: 'Poppins', previewFontSize: 16, editorFontSize: 14,
     previewLineHeight: 1.7, previewFluidWidth: false, splitView: false, splitRatio: SPLIT_RATIO_DEFAULT, previewWidth: PREVIEW_WIDTH_DEFAULT, autoSave: true, spellcheck: true, attachmentsDir: 'assets', outlineMinimap: true, spellcheckLanguage: '', editorStyle: 'code', focusMode: false, typewriterMode: false, shortcuts: {}, recentFiles: []
   })
   const [mdTheme, setMdTheme] = useState<Theme>('dark')

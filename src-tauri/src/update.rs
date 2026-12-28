@@ -1,10 +1,11 @@
-//! Release check against the GitHub releases API.
+//! Release check against the GitHub releases API, plus the helpers of the signed in-app install.
 //!
-//! Runs only when the person asks (About, "Check for updates"); nothing is sent at startup. It
-//! compares the latest published release with the running version and links to its page. There is
-//! no in-place install: that would need `tauri-plugin-updater` and a signing key pair, which the
-//! release owner has to generate (see TODO.md). A build can point at another repository with
-//! `MADDY_RELEASES_REPO=owner/name`.
+//! The check runs only when the person asks (About, "Check for updates"); nothing is sent at
+//! startup. It compares the latest published release with the running version and links to its
+//! page. The install (`install_update` in lib.rs) uses `tauri-plugin-updater` with the
+//! `latest.json` attached to the GitHub release; the bundle signature is verified against the
+//! public key in `tauri.conf.json` (`plugins.updater.pubkey`, see docs/UPDATES.md). A build can
+//! point at another repository with `MADDY_RELEASES_REPO=owner/name`.
 
 use serde_json::{json, Value};
 
@@ -35,6 +36,34 @@ pub fn is_newer(candidate: &str, current: &str) -> bool {
         }
         _ => false,
     }
+}
+
+/// Where the updater reads the signed manifest: the `latest.json` asset of the newest release.
+pub fn manifest_url() -> String {
+    format!("https://github.com/{}/releases/latest/download/latest.json", releases_repo())
+}
+
+/// Public key configured for the updater (`plugins.updater.pubkey`); empty when none is set.
+pub fn configured_pubkey(config: &Value) -> &str {
+    config.get("pubkey").and_then(Value::as_str).map(str::trim).unwrap_or("")
+}
+
+/// Why an in-place install is not possible in this build, or `None` when it is.
+pub fn install_blocker(app: &tauri::AppHandle) -> Option<String> {
+    let plugin_config = app.config().plugins.0.get("updater").cloned().unwrap_or(Value::Null);
+    if configured_pubkey(&plugin_config).is_empty() {
+        return Some("This build has no update signing key (plugins.updater.pubkey in tauri.conf.json is empty).".into());
+    }
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("APPIMAGE").is_none() {
+        return Some("On Linux the in-app install works only for the AppImage; download the package from the release page.".into());
+    }
+    None
+}
+
+/// An `error` state carrying `message`.
+pub fn failure(message: &str) -> Value {
+    json!({ "status": "error", "currentVersion": current_version(), "error": message })
 }
 
 pub fn idle() -> Value {
@@ -137,6 +166,20 @@ mod tests {
         assert_eq!(classify(repo, "1.1.0", 403, &Value::Null)["status"], "error");
         assert_eq!(classify(repo, "1.1.0", 500, &Value::Null)["status"], "error");
         assert_eq!(classify(repo, "1.1.0", 200, &json!({ "tag_name": "nightly" }))["status"], "error");
+    }
+
+    #[test]
+    fn manifest_points_at_the_release_asset() {
+        assert!(manifest_url().starts_with("https://github.com/"));
+        assert!(manifest_url().ends_with("/releases/latest/download/latest.json"));
+    }
+
+    #[test]
+    fn pubkey_is_read_and_trimmed() {
+        assert_eq!(configured_pubkey(&json!({ "pubkey": "  abc \n" })), "abc");
+        assert_eq!(configured_pubkey(&json!({})), "");
+        assert_eq!(configured_pubkey(&Value::Null), "");
+        assert_eq!(failure("x")["status"], "error");
     }
 
     #[test]

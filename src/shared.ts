@@ -46,6 +46,8 @@ export function normalizeSplitRatio(value: unknown, fallback = SPLIT_RATIO_DEFAU
 export interface Settings {
   theme: Theme
   previewTheme: Theme
+  /** App color theme id (see src/themes.ts); independent of the preview light/dark toggle. */
+  colorTheme: string
   language: Language
   previewFontFamily: string
   previewFontSize: number
@@ -201,6 +203,8 @@ export type UpdateStatus =
   | 'checking'
   | 'up-to-date'
   | 'available'
+  | 'downloading'
+  | 'installing'
   | 'none'
   | 'offline'
   | 'error'
@@ -212,6 +216,10 @@ export interface UpdateState {
   version?: string
   /** Page of the latest release. */
   url?: string
+  /** True when this build can download and install the update itself (signing key set, AppImage on Linux). */
+  canInstall?: boolean
+  /** Download progress, 0-100, while `downloading` (absent when the size is unknown). */
+  progress?: number
   error?: string
 }
 

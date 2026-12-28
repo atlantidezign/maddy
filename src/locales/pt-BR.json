@@ -201,7 +201,8 @@
     "attachmentsDir": "Pasta para imagens coladas ou soltas (ao lado do documento)",
     "outlineMinimap": "Minimapa da estrutura na borda do editor",
     "spellcheckLanguage": "Idioma do corretor",
-    "spellcheckSameAsUi": "Igual à interface"
+    "spellcheckSameAsUi": "Igual à interface",
+    "colorTheme": "Tema de cores"
   },
   "aboutDialog": {
     "title": "Sobre",
@@ -225,7 +226,10 @@
     "manualBody": "Como usar o Maddy, passo a passo.",
     "manualOpen": "Abrir manual do usuário",
     "updateNone": "Maddy {{version}} é a versão atual: nenhuma versão foi publicada ainda.",
-    "updateOffline": "Não foi possível acessar o GitHub. Verifique sua conexão e tente novamente."
+    "updateOffline": "Não foi possível acessar o GitHub. Verifique sua conexão e tente novamente.",
+    "install": "Instalar e reiniciar",
+    "updateDownloading": "Baixando o Maddy {{version}}… {{progress}}",
+    "updateInstalling": "Instalando o Maddy {{version}}… O Maddy será reiniciado."
   },
   "update": {
     "availableTitle": "Nova versão disponível",
@@ -236,7 +240,13 @@
     "openReleases": "Atualizar",
     "retry": "Tentar novamente",
     "later": "Depois",
-    "dismiss": "Dispensar aviso de atualização"
+    "dismiss": "Dispensar aviso de atualização",
+    "install": "Instalar e reiniciar",
+    "releasePage": "Página da versão",
+    "downloadingTitle": "Atualizando o Maddy",
+    "downloadingBody": "Baixando o Maddy {{version}}… {{progress}}",
+    "installingBody": "Instalando o Maddy {{version}}. O Maddy reiniciará em instantes.",
+    "availableBodyInstall": "O Maddy {{version}} está pronto: instale agora. As alterações não salvas ficam como rascunhos de recuperação e voltam após a reinicialização."
   },
   "openProgress": {
     "title": "Abrindo arquivos…",
@@ -522,5 +532,19 @@
     "none": "Nenhuma imagem sem uso em “{{folder}}”.",
     "deleted": "{{count}} arquivos excluídos.",
     "failed": "Anexos: {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

@@ -44,7 +44,7 @@ Reused unchanged: React/TS components, CodeMirror 6 editor, markdown-it + plugin
 | Export PDF / PNG | ⚠️ different technique, see below |
 | Settings, language (OS detection), themes, fonts, reading width | ✅ |
 | macOS menu for clipboard shortcuts | ✅ default Tauri menu; Quit goes through the unsaved-changes guard |
-| Update check | ⚠️ opt-in GitHub release check; no in-place updater (needs the owner's signing key) |
+| Update check and in-app update | ✅ opt-in GitHub release check; signed in-place install through `tauri-plugin-updater` (needs the owner's signing key, see [UPDATES.md](UPDATES.md)); Linux: AppImage only |
 | Installers | ⚠️ configured for Windows/macOS/Linux; only the Linux `.deb` was built here |
 | Window bounds in `settings.json` | ⚠️ replaced by `tauri-plugin-window-state` |
 | Streaming of large files over `MessagePort` | ⚠️ replaced by one `invoke` returning the text; the preview still parses in a worker and virtualizes above 20 MB |

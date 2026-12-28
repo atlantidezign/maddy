@@ -58,6 +58,7 @@ import {
   type Settings,
 } from '@/shared'
 import packageJson from '../package.json'
+import { applyColorTheme, resolveColorTheme } from './themes'
 
 const loadEditor = (): Promise<typeof import('./components/Editor')> => import('./components/Editor')
 const loadExportDialog = (): Promise<typeof import('./components/ExportDialog')> => import('./components/ExportDialog')
@@ -281,6 +282,11 @@ export function App(): JSX.Element {
   const [editorHeadingRequest, setEditorHeadingRequest] = useState<{ line: number; request: number } | null>(null)
   const [previewHeadingRequest, setPreviewHeadingRequest] = useState<{ id: string; request: number } | null>(null)
 
+  const colorScheme = resolveColorTheme(settings.colorTheme).scheme
+  useEffect(() => {
+    applyColorTheme(settings.colorTheme)
+  }, [settings.colorTheme])
+
   useEffect(() => {
     document.documentElement.lang = settings.language
     document.documentElement.dir = settings.language === 'ar' ? 'rtl' : 'ltr'
@@ -473,6 +479,14 @@ export function App(): JSX.Element {
     setDismissedUpdate(null)
     setUpdateState((current) => ({ ...current, status: 'checking' }))
     void window.api.checkForUpdate().then(setUpdateState)
+  }, [])
+
+  const installUpdate = useCallback(() => {
+    setDismissedUpdate(null)
+    setUpdateState((current) => ({ ...current, status: 'downloading', progress: undefined, error: undefined }))
+    // Resolves only when the install failed: on success the app restarts.
+    void window.api.installUpdate().then(setUpdateState).catch((error: unknown) =>
+      setUpdateState((current) => ({ ...current, status: 'error', error: String(error) })))
   }, [])
 
   // --- Recent files ------------------------------------------------------
@@ -2415,6 +2429,7 @@ export function App(): JSX.Element {
                   updateState={updateState}
                   onClose={() => setAboutOpen(false)}
                   onCheckForUpdates={checkForUpdate}
+                  onInstallUpdate={installUpdate}
                   onOpenManual={() => void doManual()}
                 />
               </div>
@@ -2462,7 +2477,7 @@ export function App(): JSX.Element {
                       documentIds={documentIds}
                       value={content}
                       readOnly={activeDoc.readOnly}
-                      theme={'dark'}
+                      theme={colorScheme}
                       fontSize={settings.editorFontSize}
                       searchTerm={debouncedSearchTerm}
                       activeSearchIndex={activeSearchIndex}
@@ -2525,6 +2540,7 @@ export function App(): JSX.Element {
           state={updateState}
           onDismiss={() => setDismissedUpdate(updateKey)}
           onRetry={checkForUpdate}
+          onInstall={installUpdate}
         />
       )}
       {exportProgress && (

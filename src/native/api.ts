@@ -68,6 +68,8 @@ export interface RendererApi {
   requestQuit(): void
   getUpdateState(): Promise<UpdateState>
   checkForUpdate(): Promise<UpdateState>
+  /** Downloads, verifies (signature) and installs the published update, then restarts. Resolves only on failure. */
+  installUpdate(): Promise<UpdateState>
   getPerformanceReport(): Promise<PerformanceReport>
   /** Opens an http(s) link in the system browser. */
   openExternal(url: string): Promise<void>

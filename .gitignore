@@ -55,3 +55,6 @@ docs/specs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Signed update files prepared by scripts/make-latest-json.mjs
+release/

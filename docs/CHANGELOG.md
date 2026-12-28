@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.2]
+
+### Added
+
+- **In-app signed updates.** About → *Check for updates* now offers **Install and restart** when a newer release exists: Maddy downloads the signed installer from the GitHub release (`latest.json`, no other server), verifies its signature against the public key in `tauri.conf.json`, installs it and restarts. The update notice shows progress and the existing check keeps working. Linux: AppImage only. New `keygen.cmd` (creates your signing key pair and writes the public key), a signed `build.cmd` (also prepares `release\v<version>\` with `latest.json`), `scripts/make-latest-json.mjs`, `scripts/set-pubkey.mjs` and the guide [docs/UPDATES.md](UPDATES.md). Without a key the build is unchanged. New strings in all 15 languages.
+
+- **App color themes**, selectable in Settings → General (independent of the preview light/dark toggle): *Default* (the existing violet on dark), *Graphite* (same look with greys instead of violet), *Ocean*, *Forest*, *Ember*, *Rose* and the extreme *Amethyst* (Maddy-purple background, yellow/pink contrast) on dark, and the light themes *Silver*, *Lavender*, *Sky*, *Mint* and *Prism* (rainbow borders). The choice is saved and applied at startup. The preview light/dark toggle adapts to each theme, and light themes also get a light source editor. Maddy images and icons are unchanged (only the white wordmark on the Welcome screen is darkened on light themes).
+
 ## [1.1.1]
 
 Startup polish and a working update check.

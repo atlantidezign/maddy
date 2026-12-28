@@ -201,7 +201,8 @@
     "attachmentsDir": "Dossier des images collées ou déposées (à côté du document)",
     "outlineMinimap": "Minicarte du plan sur le bord de l’éditeur",
     "spellcheckLanguage": "Langue du correcteur",
-    "spellcheckSameAsUi": "Comme l’interface"
+    "spellcheckSameAsUi": "Comme l’interface",
+    "colorTheme": "Thème de couleur"
   },
   "aboutDialog": {
     "title": "À propos",
@@ -225,7 +226,10 @@
     "manualBody": "Utiliser Maddy pas à pas.",
     "manualOpen": "Ouvrir le manuel",
     "updateNone": "Maddy {{version}} est la version actuelle : aucune version n'a encore été publiée.",
-    "updateOffline": "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez."
+    "updateOffline": "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez.",
+    "install": "Installer et redémarrer",
+    "updateDownloading": "Téléchargement de Maddy {{version}}… {{progress}}",
+    "updateInstalling": "Installation de Maddy {{version}}… Maddy va redémarrer."
   },
   "update": {
     "availableTitle": "Nouvelle version disponible",
@@ -236,7 +240,13 @@
     "openReleases": "Mettre à jour",
     "retry": "Réessayer",
     "later": "Plus tard",
-    "dismiss": "Fermer la notification de mise à jour"
+    "dismiss": "Fermer la notification de mise à jour",
+    "install": "Installer et redémarrer",
+    "releasePage": "Page de la version",
+    "downloadingTitle": "Mise à jour de Maddy",
+    "downloadingBody": "Téléchargement de Maddy {{version}}… {{progress}}",
+    "installingBody": "Installation de Maddy {{version}}. Maddy va redémarrer dans un instant.",
+    "availableBodyInstall": "Maddy {{version}} est prêt : installez-le maintenant. Les modifications non enregistrées sont conservées comme brouillons de récupération et reviennent après le redémarrage."
   },
   "openProgress": {
     "title": "Ouverture des fichiers…",
@@ -522,5 +532,19 @@
     "none": "Aucune image inutilisée dans « {{folder}} ».",
     "deleted": "{{count}} fichiers supprimés.",
     "failed": "Pièces jointes : {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

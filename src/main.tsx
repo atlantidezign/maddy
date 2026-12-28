@@ -10,8 +10,11 @@ import './styles/app.css'
 import './styles/markdown.css'
 import './i18n'
 import { App } from './App'
+import { applyCachedColorTheme } from './themes'
 import { createTauriApi, installExternalLinkHandler } from './native/tauriApi'
 import { getRendererPerformanceReport } from './lib/performanceMetrics'
+
+applyCachedColorTheme()
 
 // The native bridge (Tauri commands/events) is installed before anything reads `window.api`.
 window.api = createTauriApi()

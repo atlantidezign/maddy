@@ -1,6 +1,6 @@
 [package]
 name = "maddy"
-version = "1.1.1"
+version = "1.1.2"
 description = "Maddy: insanely fast (and useful) Markdown editor"
 authors = ["Alessandro Di Michele <atlantidezign@gmail.com>"]
 license = "MIT"
@@ -30,6 +30,7 @@ ureq = { version = "2", features = ["json"] }
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
+tauri-plugin-updater = "2"
 
 [dev-dependencies]
 tempfile = "3"

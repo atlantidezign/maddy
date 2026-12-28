@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { UpdateState } from '@/shared'
-import { IconRefresh, IconX } from './icons'
+import { IconDownload, IconRefresh, IconX } from './icons'
 import logoMark from '../assets/logo-mark-light.png'
 
 const RELEASES_URL = 'https://github.com/atlantidezign/maddy/releases'
@@ -10,10 +10,11 @@ interface AboutDialogProps {
   updateState: UpdateState
   onClose: () => void
   onCheckForUpdates: () => void
+  onInstallUpdate: () => void
   onOpenManual: () => void
 }
 
-export function AboutDialog({ version, updateState, onClose, onCheckForUpdates, onOpenManual }: AboutDialogProps): JSX.Element {
+export function AboutDialog({ version, updateState, onClose, onCheckForUpdates, onInstallUpdate, onOpenManual }: AboutDialogProps): JSX.Element {
   const { t } = useTranslation()
   const checking = updateState.status === 'checking'
   const checkDisabled = ['unsupported', 'checking'].includes(updateState.status)
@@ -23,6 +24,10 @@ export function AboutDialog({ version, updateState, onClose, onCheckForUpdates, 
       ? t('aboutDialog.updateChecking')
       : updateState.status === 'up-to-date'
         ? t('aboutDialog.updateCurrent', { version: updateState.currentVersion })
+        : updateState.status === 'downloading'
+          ? t('aboutDialog.updateDownloading', { version: updateState.version ?? '', progress: updateState.progress === undefined ? '…' : `${updateState.progress}%` })
+        : updateState.status === 'installing'
+          ? t('aboutDialog.updateInstalling', { version: updateState.version ?? '' })
         : updateState.status === 'available'
           ? t('aboutDialog.updateAvailable', { version: updateState.version })
           : updateState.status === 'none'
@@ -108,7 +113,22 @@ export function AboutDialog({ version, updateState, onClose, onCheckForUpdates, 
 
         <div className="about-dialog__update">
           <span className="about-dialog__update-status" aria-live="polite">{updateStatus}</span>
-          {updateState.status === 'available' ? (
+          {updateState.status === 'downloading' || updateState.status === 'installing' ? (
+            <button className="btn" disabled>
+              <IconDownload aria-hidden="true" />
+              {t('aboutDialog.checkingForUpdates')}
+            </button>
+          ) : updateState.status === 'available' && updateState.canInstall ? (
+            <>
+              <button className="btn btn--primary" onClick={onInstallUpdate}>
+                <IconDownload aria-hidden="true" />
+                {t('aboutDialog.install')}
+              </button>
+              <a className="btn" href={updateState.url ?? RELEASES_URL} target="_blank" rel="noreferrer">
+                {t('aboutDialog.openReleases')}
+              </a>
+            </>
+          ) : updateState.status === 'available' ? (
             <a className="btn btn--primary" href={updateState.url ?? RELEASES_URL} target="_blank" rel="noreferrer">
               <IconRefresh aria-hidden="true" />
               {t('aboutDialog.openReleases')}

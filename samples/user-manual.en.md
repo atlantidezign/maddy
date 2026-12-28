@@ -132,9 +132,11 @@ Use the export button or the palette: **PDF** (`Ctrl+Shift+E`), **HTML** and **P
 
 - **Command palette**: `Ctrl+Shift+P`, or the command icon in the right-hand group of the top bar. Type a few letters of what you want to do (in the language of the app), move with the arrows and press `Enter`. The palette lists only the commands that can run right now: for example the formatting and table commands need an editor and a document you can edit, so they do not appear while you are in Preview or looking at the guide, and the table commands need a selected table.
 - **Shortcuts**: Settings, *Shortcuts* lets you change any key combination.
-- **Settings** (gear icon): language, fonts and sizes, page width, theme, auto-save, images folder, spellcheck language, outline minimap and more.
+- **Settings** (gear icon): language, fonts and sizes, page width, **color theme**, auto-save, images folder, spellcheck language, outline minimap and more.
+- **Color themes (skins)**: Settings → General → *Color theme* changes the look of the whole app. Dark: *Default*, *Graphite*, *Ocean*, *Forest*, *Ember*, *Rose*, *Amethyst*; light: *Silver*, *Lavender*, *Sky*, *Mint*, *Prism*. The choice is remembered; the light/dark switch of the preview (page theme) is separate and follows the theme.
 - **Info** (the *i* icon): version, author, update check and this manual.
 - **Checking for updates**: in Info, click *Check for updates*. Maddy asks GitHub for the latest published release only when you click (nothing is checked at startup) and tells you whether you are up to date, whether a new version exists (with a button that opens its page), whether no release has been published yet, or whether GitHub could not be reached.
+- **Installing updates**: when a new version exists and this copy of Maddy can install it, Info and the notice at the bottom show **Install and restart**. Maddy downloads the new version from its GitHub release, checks its digital signature, installs it and restarts by itself; unsaved changes come back from the recovery drafts. If installing is not possible (for example on Linux outside the AppImage), the *Update* button opens the release page instead. Nothing is downloaded until you click.
 
 ## Good to know
 

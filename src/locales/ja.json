@@ -201,7 +201,8 @@
     "attachmentsDir": "貼り付け・ドロップした画像のフォルダー（ドキュメントの隣）",
     "outlineMinimap": "エディターの端にアウトラインのミニマップを表示",
     "spellcheckLanguage": "スペルチェックの言語",
-    "spellcheckSameAsUi": "インターフェースと同じ"
+    "spellcheckSameAsUi": "インターフェースと同じ",
+    "colorTheme": "カラーテーマ"
   },
   "aboutDialog": {
     "title": "このアプリについて",
@@ -225,7 +226,10 @@
     "manualBody": "Maddy の使い方をステップごとに説明します。",
     "manualOpen": "ユーザーマニュアルを開く",
     "updateNone": "Maddy {{version}} が現在のバージョンです。公開済みのリリースはまだありません。",
-    "updateOffline": "GitHub に接続できません。接続を確認して、もう一度お試しください。"
+    "updateOffline": "GitHub に接続できません。接続を確認して、もう一度お試しください。",
+    "install": "インストールして再起動",
+    "updateDownloading": "Maddy {{version}} をダウンロード中… {{progress}}",
+    "updateInstalling": "Maddy {{version}} をインストール中… Maddy が再起動します。"
   },
   "update": {
     "availableTitle": "新しいバージョンがあります",
@@ -236,7 +240,13 @@
     "openReleases": "更新",
     "retry": "再試行",
     "later": "後で",
-    "dismiss": "更新通知を閉じる"
+    "dismiss": "更新通知を閉じる",
+    "install": "インストールして再起動",
+    "releasePage": "リリースページ",
+    "downloadingTitle": "Maddy を更新中",
+    "downloadingBody": "Maddy {{version}} をダウンロード中… {{progress}}",
+    "installingBody": "Maddy {{version}} をインストール中。まもなく Maddy が再起動します。",
+    "availableBodyInstall": "Maddy {{version}} の準備ができました。今すぐインストールできます。未保存の編集は復元用の下書きとして保持され、再起動後に戻ります。"
   },
   "openProgress": {
     "title": "ファイルを開いています…",
@@ -522,5 +532,19 @@
     "none": "「{{folder}}」に未使用の画像はありません。",
     "deleted": "{{count}} 個のファイルを削除しました。",
     "failed": "添付: {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

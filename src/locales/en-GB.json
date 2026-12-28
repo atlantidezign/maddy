@@ -201,7 +201,8 @@
     "attachmentsDir": "Folder for pasted and dropped images (next to the document)",
     "outlineMinimap": "Outline minimap along the editor edge",
     "spellcheckLanguage": "Spellcheck language",
-    "spellcheckSameAsUi": "Same as the interface"
+    "spellcheckSameAsUi": "Same as the interface",
+    "colorTheme": "Colour theme"
   },
   "aboutDialog": {
     "title": "About",
@@ -225,7 +226,10 @@
     "manualBody": "How to use Maddy, step by step.",
     "manualOpen": "Open user manual",
     "updateNone": "Maddy {{version}} is the current version: no release has been published yet.",
-    "updateOffline": "Could not reach GitHub. Check your connection and try again."
+    "updateOffline": "Could not reach GitHub. Check your connection and try again.",
+    "install": "Install and restart",
+    "updateDownloading": "Downloading Maddy {{version}}… {{progress}}",
+    "updateInstalling": "Installing Maddy {{version}}… Maddy will restart."
   },
   "update": {
     "availableTitle": "New version available",
@@ -236,7 +240,13 @@
     "openReleases": "Update",
     "retry": "Try again",
     "later": "Later",
-    "dismiss": "Dismiss update notice"
+    "dismiss": "Dismiss update notice",
+    "install": "Install and restart",
+    "releasePage": "Release page",
+    "downloadingTitle": "Updating Maddy",
+    "downloadingBody": "Downloading Maddy {{version}}… {{progress}}",
+    "installingBody": "Installing Maddy {{version}}. Maddy will restart in a moment.",
+    "availableBodyInstall": "Maddy {{version}} is ready: install it now. Unsaved edits are kept as recovery drafts and come back after the restart."
   },
   "openProgress": {
     "title": "Opening files…",
@@ -522,5 +532,19 @@
     "none": "No unused images in “{{folder}}”.",
     "deleted": "Deleted {{count}} files.",
     "failed": "Attachments: {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

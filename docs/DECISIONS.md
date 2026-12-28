@@ -25,3 +25,7 @@ Text a rich-text block could not reproduce exactly (inline HTML, footnote refere
 ## Stack
 
 No stack changes to copy competitors' features: everything is built with CodeMirror 6 and its extensions (plus ProseMirror inside single Visual blocks).
+
+## In-app updates
+
+Updates use `tauri-plugin-updater` with GitHub releases as the only server (`latest.json` attached to the release), so there is nothing to host. The install runs from a Rust command (`install_update`) instead of the plugin's JavaScript API: the renderer gets no updater permission and the bundle does not grow with a JS package. The signing keys belong to whoever builds the releases; the public key lives in `tauri.conf.json`, the private key never in the repository. `bundle.createUpdaterArtifacts` is kept in a separate overlay (`src-tauri/tauri.updater.conf.json`) that only signed builds pass to `tauri build`, so a clone without keys still builds. The existing GitHub API check stays as the way to see whether a release exists; the install is offered only when the build has a public key (and, on Linux, runs as an AppImage). Step by step: [UPDATES.md](UPDATES.md).

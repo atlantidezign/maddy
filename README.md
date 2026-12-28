@@ -24,6 +24,8 @@
 - **Presentation mode** (`F5`): the document becomes slides.
 - **Export** to HTML, PDF and PNG with local images embedded.
 - **Built-in user manual** in English and Italian, from the About page.
+- **12 color themes (skins).** Pick the look of the whole app in Settings → General: *Default*, *Graphite*, *Ocean*, *Forest*, *Ember*, *Rose*, *Amethyst* (dark), and the light *Silver*, *Lavender*, *Sky*, *Mint* and *Prism*. See [Color themes](#color-themes).
+- **In-app signed updates.** *About → Check for updates* finds a new release on GitHub and, with one click, downloads it, verifies its signature, installs it and restarts. Nothing is checked at startup. See [Updates](#update-checks-and-in-app-updates).
 
 ## Features
 
@@ -54,6 +56,16 @@
 
 - **External changes**: unedited documents reload by themselves; with unsaved edits you choose to reload, keep your version or save as, with a "Show differences" view. Saving over a changed file always asks first.
 - Local images are granted per file, never by wildcard; HTML is sanitized.
+
+### Color themes
+
+The look of the whole app is a setting, independent of the preview's light/dark toggle: **Settings → General → Color theme**. Twelve themes ship with Maddy:
+
+| Dark | Light |
+| --- | --- |
+| *Default* (violet on dark), *Graphite* (greys instead of violet), *Ocean*, *Forest*, *Ember*, *Rose*, *Amethyst* (purple background, yellow/pink contrast) | *Silver*, *Lavender*, *Sky*, *Mint*, *Prism* (rainbow borders) |
+
+The choice is saved and applied at startup, before the window is shown. The preview toggle adapts to each theme and light themes also get a light source editor.
 
 ### Present and share
 
@@ -160,15 +172,26 @@ npm run dist             # tauri build: installers for the current OS
 
 | Platform | Output | Signing |
 | --- | --- | --- |
-| Windows | NSIS `.exe`, `.msi` | `TAURI_SIGNING_*` is for the updater only; Authenticode through `bundle.windows.signCommand` / certificate thumbprint |
+| Windows | NSIS `.exe`, `.msi` | `TAURI_SIGNING_*` signs the update files (see below); Authenticode through `bundle.windows.signCommand` / certificate thumbprint |
 | macOS | universal `.dmg`, `.app` | `APPLE_CERTIFICATE`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` (notarization is automatic when set) |
-| Linux | `.deb`, `.rpm`, `.AppImage` | none required |
+| Linux | `.deb`, `.rpm`, `.AppImage` | none required (only the AppImage can update itself in place) |
 
 File association for `.md`/`.markdown` is declared in `src-tauri/tauri.conf.json` (`bundle.fileAssociations`). Opening files from the OS works through the command line (Windows/Linux), `RunEvent::Opened` (macOS) and the single-instance plugin (a second launch hands its files to the running window).
 
-### Update checks
+### Update checks and in-app updates
 
-The update check (About, *Check for updates*) runs only when you ask: it queries the latest published release of [atlantidezign/maddy](https://github.com/atlantidezign/maddy/releases) on GitHub, compares it with the running version and links to the release page. It handles "no release yet", offline, up to date and new version available. There is no in-place install: that needs `tauri-plugin-updater` and a signing key pair that only the release owner can generate (`tauri signer generate`), see [TODO.md](TODO.md). A build can point at another repository with `MADDY_RELEASES_REPO=owner/name`.
+**Check for updates** (About) runs only when you ask: it queries the latest published release of [atlantidezign/maddy](https://github.com/atlantidezign/maddy/releases) on GitHub and compares it with the running version. It handles "no release yet", offline, up to date and new version available.
+
+**In-app signed updates.** When a newer release exists and the build can install it, About and the update notice show **Install and restart**: Maddy downloads the installer listed in the release's `latest.json`, verifies its signature against the public key embedded in the app (`plugins.updater.pubkey`), installs it and restarts; unsaved edits come back from the recovery drafts. If installing is not possible, the usual *Update* button opens the release page. On Linux only the AppImage can update itself; GitHub releases are the only server involved, there is nothing else to host.
+
+The signing keys are the release owner's. **Anyone who clones the project can create their own**:
+
+```bash
+keygen.cmd                       # Windows: runs `tauri signer generate`, stores the key in %USERPROFILE%\.tauri, writes the public key into tauri.conf.json
+build.cmd                        # signed build + release\v<version>\ with the installers, .sig files and latest.json
+```
+
+On other systems: `npx tauri signer generate -w ~/.tauri/maddy.key`, `node scripts/set-pubkey.mjs ~/.tauri/maddy.key.pub`, then build with `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` set and `--config src-tauri/tauri.updater.conf.json`, and run `node scripts/make-latest-json.mjs`. The full guide (keys, GitHub release, secrets, how to test an update) is in [docs/UPDATES.md](docs/UPDATES.md). A build can point at another repository with `MADDY_RELEASES_REPO=owner/name`.
 
 ## Tests
 

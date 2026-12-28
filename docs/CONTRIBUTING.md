@@ -35,6 +35,10 @@ The end-to-end scenario (real WebView, Linux, needs `xvfb`) is `tests/e2e/run.sh
 - User-visible text goes in `src/locales/*.json`. Add keys to every locale (English is the reference).
 - Keep changes focused, match the existing style (TypeScript strict, `cargo fmt`), and update `CHANGELOG.md` for user-visible changes.
 
+## Building releases with your own update keys
+
+In-app updates are signed. If you build your own releases from a fork, generate your own key pair (`keygen.cmd` or `tauri signer generate`) and follow [UPDATES.md](UPDATES.md); never commit a private key. A build without a key works as before, it just cannot install updates.
+
 ## Pull requests
 
 1. Fork and create a branch from `main`.

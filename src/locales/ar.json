@@ -201,7 +201,8 @@
     "attachmentsDir": "مجلد الصور الملصقة والمُسقَطة (بجانب المستند)",
     "outlineMinimap": "خريطة مصغرة للمخطط على حافة المحرر",
     "spellcheckLanguage": "لغة التدقيق الإملائي",
-    "spellcheckSameAsUi": "مثل الواجهة"
+    "spellcheckSameAsUi": "مثل الواجهة",
+    "colorTheme": "سمة الألوان"
   },
   "aboutDialog": {
     "title": "حول",
@@ -225,7 +226,10 @@
     "manualBody": "كيفية استخدام Maddy خطوة بخطوة.",
     "manualOpen": "فتح دليل المستخدم",
     "updateNone": "Maddy {{version}} هو الإصدار الحالي: لم يُنشر أي إصدار بعد.",
-    "updateOffline": "تعذّر الوصول إلى GitHub. تحقق من الاتصال وحاول مرة أخرى."
+    "updateOffline": "تعذّر الوصول إلى GitHub. تحقق من الاتصال وحاول مرة أخرى.",
+    "install": "تثبيت وإعادة التشغيل",
+    "updateDownloading": "جارٍ تنزيل Maddy {{version}}… {{progress}}",
+    "updateInstalling": "جارٍ تثبيت Maddy {{version}}… سيُعاد تشغيل Maddy."
   },
   "update": {
     "availableTitle": "إصدار جديد متاح",
@@ -236,7 +240,13 @@
     "openReleases": "تحديث",
     "retry": "إعادة المحاولة",
     "later": "لاحقاً",
-    "dismiss": "تجاهل إشعار التحديث"
+    "dismiss": "تجاهل إشعار التحديث",
+    "install": "تثبيت وإعادة التشغيل",
+    "releasePage": "صفحة الإصدار",
+    "downloadingTitle": "جارٍ تحديث Maddy",
+    "downloadingBody": "جارٍ تنزيل Maddy {{version}}… {{progress}}",
+    "installingBody": "جارٍ تثبيت Maddy {{version}}. سيُعاد تشغيل Maddy بعد لحظات.",
+    "availableBodyInstall": "Maddy {{version}} جاهز: ثبّته الآن. تُحفظ التعديلات غير المحفوظة كمسودات استرداد وتعود بعد إعادة التشغيل."
   },
   "openProgress": {
     "title": "جارٍ فتح الملفات…",
@@ -522,5 +532,19 @@
     "none": "لا توجد صور غير مستخدمة في «{{folder}}».",
     "deleted": "تم حذف {{count}} ملفات.",
     "failed": "المرفقات: {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

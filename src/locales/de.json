@@ -201,7 +201,8 @@
     "attachmentsDir": "Ordner für eingefügte und abgelegte Bilder (neben dem Dokument)",
     "outlineMinimap": "Outline-Minimap am Editorrand",
     "spellcheckLanguage": "Sprache der Rechtschreibprüfung",
-    "spellcheckSameAsUi": "Wie die Oberfläche"
+    "spellcheckSameAsUi": "Wie die Oberfläche",
+    "colorTheme": "Farbthema"
   },
   "aboutDialog": {
     "title": "Über",
@@ -225,7 +226,10 @@
     "manualBody": "So verwenden Sie Maddy, Schritt für Schritt.",
     "manualOpen": "Benutzerhandbuch öffnen",
     "updateNone": "Maddy {{version}} ist die aktuelle Version: Es wurde noch kein Release veröffentlicht.",
-    "updateOffline": "GitHub ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut."
+    "updateOffline": "GitHub ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "install": "Installieren und neu starten",
+    "updateDownloading": "Maddy {{version}} wird heruntergeladen… {{progress}}",
+    "updateInstalling": "Maddy {{version}} wird installiert… Maddy startet neu."
   },
   "update": {
     "availableTitle": "Neue Version verfügbar",
@@ -236,7 +240,13 @@
     "openReleases": "Aktualisieren",
     "retry": "Erneut versuchen",
     "later": "Später",
-    "dismiss": "Updatehinweis schließen"
+    "dismiss": "Updatehinweis schließen",
+    "install": "Installieren und neu starten",
+    "releasePage": "Release-Seite",
+    "downloadingTitle": "Maddy wird aktualisiert",
+    "downloadingBody": "Maddy {{version}} wird heruntergeladen… {{progress}}",
+    "installingBody": "Maddy {{version}} wird installiert. Maddy startet gleich neu.",
+    "availableBodyInstall": "Maddy {{version}} ist bereit: jetzt installieren. Nicht gespeicherte Änderungen bleiben als Wiederherstellungsentwürfe erhalten und kehren nach dem Neustart zurück."
   },
   "openProgress": {
     "title": "Dateien werden geöffnet…",
@@ -522,5 +532,19 @@
     "none": "Keine ungenutzten Bilder in „{{folder}}“.",
     "deleted": "{{count}} Dateien gelöscht.",
     "failed": "Anhänge: {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

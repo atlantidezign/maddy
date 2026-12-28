@@ -179,6 +179,7 @@ export function createTauriApi(): RendererApi {
     requestQuit: () => void invoke('request_quit'),
     getUpdateState: () => invoke<UpdateState>('get_update_state'),
     checkForUpdate: () => invoke<UpdateState>('check_for_update'),
+    installUpdate: () => invoke<UpdateState>('install_update'),
     getPerformanceReport: async (): Promise<PerformanceReport> => ({ metrics: [] }),
     openExternal: (url) => invoke('open_external', { url }),
 

@@ -26,6 +26,11 @@ pub fn resolve_language(locale: &str) -> &'static str {
         .unwrap_or("en")
 }
 
+/// Ids of the selectable app color themes (kept in sync with src/themes.ts).
+const COLOR_THEMES: &[&str] = &[
+    "default", "graphite", "ocean", "forest", "ember", "rose", "amethyst", "silver", "lavender", "sky", "mint", "prism",
+];
+
 fn bounded(value: Option<&Value>, fallback: f64, min: f64, max: f64) -> f64 {
     match value.and_then(Value::as_f64) {
         Some(v) if v.is_finite() => v.clamp(min, max),
@@ -37,6 +42,7 @@ fn defaults(locale: &str) -> Map<String, Value> {
     let Value::Object(map) = json!({
         "theme": "dark",
         "previewTheme": "dark",
+        "colorTheme": "default",
         "language": resolve_language(locale),
         "previewFontFamily": "Poppins",
         "previewFontSize": 16,
@@ -86,6 +92,11 @@ pub fn normalize(raw: &Map<String, Value>, base: &Map<String, Value>) -> Map<Str
     };
     out.insert("theme".into(), json!("dark"));
     pick_theme("previewTheme", &mut out);
+    if let Some(v) = raw.get("colorTheme").and_then(Value::as_str) {
+        if COLOR_THEMES.contains(&v) {
+            out.insert("colorTheme".into(), json!(v));
+        }
+    }
     if let Some(lang) = raw.get("language").and_then(Value::as_str) {
         if SUPPORTED_LANGUAGES.contains(&lang) {
             out.insert("language".into(), json!(lang));
@@ -246,6 +257,11 @@ mod tests {
         assert_eq!(updated["previewWidth"], 65.0);
         assert_eq!(updated["language"], "it");
         assert!(updated.get("evil").is_none());
+        assert_eq!(updated["colorTheme"], "default");
+        let themed = store.update(json!({"colorTheme": "ocean"}).as_object().unwrap());
+        assert_eq!(themed["colorTheme"], "ocean");
+        let bad = store.update(json!({"colorTheme": "nope"}).as_object().unwrap());
+        assert_eq!(bad["colorTheme"], "ocean");
         assert_eq!(updated["recentFiles"].as_array().unwrap().len(), 3);
         let reloaded = SettingsStore::load(dir.path().to_path_buf(), "en");
         assert_eq!(reloaded.get()["previewFontSize"], 24.0);

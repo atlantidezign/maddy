@@ -25,6 +25,8 @@ use tauri::ipc::{InvokeBody, Request};
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use tauri_plugin_updater::UpdaterExt;
 
 const NORMAL_DOCUMENT_SIZE_LIMIT: u64 = 5 * 1024 * 1024;
 const LARGE_DOCUMENT_SIZE_LIMIT: u64 = 20 * 1024 * 1024;
@@ -880,8 +882,67 @@ async fn get_update_state() -> Result<Value, String> {
 }
 
 #[tauri::command]
-async fn check_for_update() -> Result<Value, String> {
-    tauri::async_runtime::spawn_blocking(update::check).await.map_err(|e| e.to_string())
+async fn check_for_update(app: AppHandle) -> Result<Value, String> {
+    let mut state = tauri::async_runtime::spawn_blocking(update::check).await.map_err(|e| e.to_string())?;
+    state["canInstall"] = json!(update::install_blocker(&app).is_none());
+    Ok(state)
+}
+
+/// Downloads the signed update announced by `latest.json` on the GitHub release, verifies its
+/// signature against the public key in `tauri.conf.json`, installs it and restarts Maddy.
+/// Progress goes to the renderer as `update-state` events; failures come back as an `error` state.
+#[tauri::command]
+async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Result<Value, String> {
+    if let Some(reason) = update::install_blocker(&app) {
+        return Ok(update::failure(&reason));
+    }
+    let current = update::current_version();
+    let result: Result<(), String> = async {
+        let endpoint = update::manifest_url().parse().map_err(|e: url::ParseError| e.to_string())?;
+        let updater = app
+            .updater_builder()
+            .endpoints(vec![endpoint])
+            .map_err(|e| e.to_string())?
+            .build()
+            .map_err(|e| e.to_string())?;
+        let Some(found) = updater.check().await.map_err(|e| e.to_string())? else {
+            return Err("No newer signed update is published yet (latest.json is missing or not newer).".into());
+        };
+        let version = found.version.clone();
+        let progress_app = app.clone();
+        let done_app = app.clone();
+        let done_version = version.clone();
+        let mut downloaded: u64 = 0;
+        let mut last_percent: i64 = -1;
+        found
+            .download_and_install(
+                move |chunk, total| {
+                    downloaded += chunk as u64;
+                    let percent = total.filter(|t| *t > 0).map(|t| ((downloaded as f64 / t as f64) * 100.0).min(100.0) as i64);
+                    if percent.unwrap_or(-2) == last_percent { return; }
+                    last_percent = percent.unwrap_or(-2);
+                    let mut payload = json!({ "status": "downloading", "currentVersion": current, "version": version });
+                    if let Some(p) = percent { payload["progress"] = json!(p); }
+                    let _ = progress_app.emit("update-state", payload);
+                },
+                move || {
+                    let _ = done_app.emit("update-state", json!({ "status": "installing", "currentVersion": current, "version": done_version }));
+                },
+            )
+            .await
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+    .await;
+    match result {
+        Ok(()) => {
+            // Windows has already handed over to the installer and exited. Elsewhere restart now;
+            // unsaved edits stay in the recovery drafts, so the close guard must not intercept.
+            state.force_quit.store(true, Ordering::SeqCst);
+            app.restart()
+        }
+        Err(error) => Ok(update::failure(&error)),
+    }
 }
 
 #[cfg(feature = "e2e")]
@@ -947,6 +1008,10 @@ pub fn run() {
                 .with_state_flags(tauri_plugin_window_state::StateFlags::all() - tauri_plugin_window_state::StateFlags::VISIBLE)
                 .build(),
         );
+
+    // Signed in-app updates (desktop only). Nothing is contacted until the person clicks Install.
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     let app = builder
         .plugin(tauri_plugin_dialog::init())
@@ -1044,7 +1109,7 @@ pub fn run() {
             get_settings, set_settings, get_drafts, save_draft, append_draft_edits, remove_draft, open_dialog,
             start_open_many, cancel_open_many, authorize_dropped_path, read_path, read_sample, save_file, save_file_as,
             open_local_path, authorize_linked_document, list_attachments, delete_attachments, save_pasted_image, import_image, open_external, sync_documents, resolve_image, read_image_data_url, export_pick_path,
-            export_write_file, check_external_changes, acknowledge_external_change, renderer_ready, request_quit, confirm_close, get_update_state, check_for_update,
+            export_write_file, check_external_changes, acknowledge_external_change, renderer_ready, request_quit, confirm_close, get_update_state, check_for_update, install_update,
             #[cfg(feature = "e2e")]
             e2e::e2e_report,
             #[cfg(feature = "e2e")]

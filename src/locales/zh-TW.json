@@ -201,7 +201,8 @@
     "attachmentsDir": "貼上與拖入圖片的資料夾（位於文件旁）",
     "outlineMinimap": "在編輯器邊緣顯示大綱迷你地圖",
     "spellcheckLanguage": "拼字檢查語言",
-    "spellcheckSameAsUi": "與介面相同"
+    "spellcheckSameAsUi": "與介面相同",
+    "colorTheme": "顏色主題"
   },
   "aboutDialog": {
     "title": "關於",
@@ -225,7 +226,10 @@
     "manualBody": "一步步了解如何使用 Maddy。",
     "manualOpen": "開啟使用手冊",
     "updateNone": "Maddy {{version}} 是目前版本：尚未發布任何版本。",
-    "updateOffline": "無法連線到 GitHub。請檢查網路後重試。"
+    "updateOffline": "無法連線到 GitHub。請檢查網路後重試。",
+    "install": "安裝並重新啟動",
+    "updateDownloading": "正在下載 Maddy {{version}}… {{progress}}",
+    "updateInstalling": "正在安裝 Maddy {{version}}… Maddy 將重新啟動。"
   },
   "update": {
     "availableTitle": "有新版本可用",
@@ -236,7 +240,13 @@
     "openReleases": "更新",
     "retry": "再試一次",
     "later": "稍後",
-    "dismiss": "關閉更新通知"
+    "dismiss": "關閉更新通知",
+    "install": "安裝並重新啟動",
+    "releasePage": "發行頁面",
+    "downloadingTitle": "正在更新 Maddy",
+    "downloadingBody": "正在下載 Maddy {{version}}… {{progress}}",
+    "installingBody": "正在安裝 Maddy {{version}}。Maddy 即將重新啟動。",
+    "availableBodyInstall": "Maddy {{version}} 已就緒：立即安裝。未儲存的修改會保留為復原草稿，並在重新啟動後恢復。"
   },
   "openProgress": {
     "title": "正在開啟檔案…",
@@ -522,5 +532,19 @@
     "none": "「{{folder}}」中沒有未使用的圖片。",
     "deleted": "已刪除 {{count}} 個檔案。",
     "failed": "附件：{{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

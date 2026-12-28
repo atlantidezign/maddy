@@ -201,7 +201,8 @@
     "attachmentsDir": "Map voor geplakte en gesleepte afbeeldingen (naast het document)",
     "outlineMinimap": "Overzichtsminimap langs de rand van de editor",
     "spellcheckLanguage": "Taal van de spellingcontrole",
-    "spellcheckSameAsUi": "Zoals de interface"
+    "spellcheckSameAsUi": "Zoals de interface",
+    "colorTheme": "Kleurthema"
   },
   "aboutDialog": {
     "title": "Over",
@@ -225,7 +226,10 @@
     "manualBody": "Maddy stap voor stap gebruiken.",
     "manualOpen": "Gebruikershandleiding openen",
     "updateNone": "Maddy {{version}} is de huidige versie: er is nog geen release gepubliceerd.",
-    "updateOffline": "GitHub is niet bereikbaar. Controleer je verbinding en probeer opnieuw."
+    "updateOffline": "GitHub is niet bereikbaar. Controleer je verbinding en probeer opnieuw.",
+    "install": "Installeren en herstarten",
+    "updateDownloading": "Maddy {{version}} downloaden… {{progress}}",
+    "updateInstalling": "Maddy {{version}} installeren… Maddy start opnieuw op."
   },
   "update": {
     "availableTitle": "Nieuwe versie beschikbaar",
@@ -236,7 +240,13 @@
     "openReleases": "Bijwerken",
     "retry": "Opnieuw proberen",
     "later": "Later",
-    "dismiss": "Updatemelding sluiten"
+    "dismiss": "Updatemelding sluiten",
+    "install": "Installeren en herstarten",
+    "releasePage": "Releasepagina",
+    "downloadingTitle": "Maddy wordt bijgewerkt",
+    "downloadingBody": "Maddy {{version}} downloaden… {{progress}}",
+    "installingBody": "Maddy {{version}} installeren. Maddy start zo opnieuw op.",
+    "availableBodyInstall": "Maddy {{version}} is klaar: installeer het nu. Niet-opgeslagen wijzigingen blijven bewaard als herstelconcepten en komen na de herstart terug."
   },
   "openProgress": {
     "title": "Bestanden openen…",
@@ -522,5 +532,19 @@
     "none": "Geen ongebruikte afbeeldingen in “{{folder}}”.",
     "deleted": "{{count}} bestanden verwijderd.",
     "failed": "Bijlagen: {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }

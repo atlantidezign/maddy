@@ -201,7 +201,8 @@
     "attachmentsDir": "चिपकाए और छोड़े गए चित्रों का फ़ोल्डर (दस्तावेज़ के बगल में)",
     "outlineMinimap": "संपादक के किनारे पर रूपरेखा मिनीमैप",
     "spellcheckLanguage": "वर्तनी जाँच की भाषा",
-    "spellcheckSameAsUi": "इंटरफ़ेस के समान"
+    "spellcheckSameAsUi": "इंटरफ़ेस के समान",
+    "colorTheme": "रंग थीम"
   },
   "aboutDialog": {
     "title": "परिचय",
@@ -225,7 +226,10 @@
     "manualBody": "Maddy का उपयोग कैसे करें, चरण दर चरण।",
     "manualOpen": "उपयोगकर्ता मैनुअल खोलें",
     "updateNone": "Maddy {{version}} वर्तमान संस्करण है: अभी कोई रिलीज़ प्रकाशित नहीं हुई है।",
-    "updateOffline": "GitHub तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर प्रयास करें।"
+    "updateOffline": "GitHub तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर प्रयास करें।",
+    "install": "इंस्टॉल करें और रीस्टार्ट करें",
+    "updateDownloading": "Maddy {{version}} डाउनलोड हो रहा है… {{progress}}",
+    "updateInstalling": "Maddy {{version}} इंस्टॉल हो रहा है… Maddy रीस्टार्ट होगा।"
   },
   "update": {
     "availableTitle": "नया संस्करण उपलब्ध",
@@ -236,7 +240,13 @@
     "openReleases": "अपडेट करें",
     "retry": "फिर प्रयास करें",
     "later": "बाद में",
-    "dismiss": "अपडेट सूचना बंद करें"
+    "dismiss": "अपडेट सूचना बंद करें",
+    "install": "इंस्टॉल करें और रीस्टार्ट करें",
+    "releasePage": "रिलीज़ पेज",
+    "downloadingTitle": "Maddy अपडेट हो रहा है",
+    "downloadingBody": "Maddy {{version}} डाउनलोड हो रहा है… {{progress}}",
+    "installingBody": "Maddy {{version}} इंस्टॉल हो रहा है। Maddy थोड़ी देर में रीस्टार्ट होगा।",
+    "availableBodyInstall": "Maddy {{version}} तैयार है: अभी इंस्टॉल करें। बिना सहेजे बदलाव रिकवरी ड्राफ़्ट के रूप में सुरक्षित रहते हैं और रीस्टार्ट के बाद लौट आते हैं।"
   },
   "openProgress": {
     "title": "फ़ाइलें खुल रही हैं…",
@@ -522,5 +532,19 @@
     "none": "“{{folder}}” में कोई अनुपयोगी चित्र नहीं है।",
     "deleted": "{{count}} फ़ाइलें हटाई गईं।",
     "failed": "अनुलग्नक: {{error}}"
+  },
+  "colorThemes": {
+    "default": "Default",
+    "graphite": "Graphite",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "ember": "Ember",
+    "rose": "Rose",
+    "silver": "Silver (light)",
+    "lavender": "Lavender (light)",
+    "sky": "Sky (light)",
+    "mint": "Mint (light)",
+    "amethyst": "Amethyst",
+    "prism": "Prism (light)"
   }
 }
