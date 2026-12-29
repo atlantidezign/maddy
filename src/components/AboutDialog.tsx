@@ -55,9 +55,8 @@ export function AboutDialog({ version, updateState, onClose, onCheckForUpdates, 
             <img className="about-dialog__mark-img" src={logoMark} alt="" />
           </div>
           <div className="about-dialog__hero-content">
-            <p className="about-dialog__eyebrow">{t('aboutDialog.application')}</p>
             <h3 className="about-dialog__name">Maddy</h3>
-            <p className="about-dialog__eyebrow">INSANELY FAST (AND USEFUL) MARKDOWN EDITOR</p>
+            <p className="about-dialog__eyebrow">MADLY GOOD MARKDOWN VIEWER &amp; EDITOR</p>
             <span className="about-dialog__badge">{t('aboutDialog.version', { version })}</span>
           </div>
         </section>

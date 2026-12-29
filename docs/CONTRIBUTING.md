@@ -1,6 +1,6 @@
 # Contributing to Maddy
 
-Thanks for your interest in Maddy, the insanely fast (and useful) Markdown editor. Bug reports, ideas and pull requests are welcome.
+Thanks for your interest in Maddy, the madly good Markdown viewer and editor. Bug reports, ideas and pull requests are welcome.
 
 ## Before you start
 

@@ -520,7 +520,10 @@
       "remove": "移除欄位",
       "list": "值清單（每行一個）",
       "listHint": "每行一項",
-      "source": "以原始碼編輯"
+      "source": "以原始碼編輯",
+      "nested": "巢狀值 / 多行文字（欄位下方縮排的行）",
+      "blockHint": "縮排行：巢狀欄位或多行值",
+      "block": "巢狀或多行內容"
     }
   },
   "attachments": {

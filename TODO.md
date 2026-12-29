@@ -4,13 +4,12 @@ Only what is still missing. Design decisions worth remembering live in [docs/DEC
 
 ## To do
 
-1. **Try the in-app update end to end.** The code and scripts are in place ([docs/UPDATES.md](docs/UPDATES.md)): generate your key pair with `keygen.cmd`, commit the public key, publish a signed release with `latest.json`, then publish a newer one and install it from an older build. Not yet tried against a real GitHub release; macOS and the Linux AppImage path are untested.
-2. **Optional: automate signed releases** with a GitHub Actions workflow (build on Windows, macOS and Linux with the `TAURI_SIGNING_PRIVATE_KEY` secrets and upload `latest.json`). Releases are still built by hand.
-3. **Optional: Windows code signing (Authenticode)** so SmartScreen does not warn on the installer; independent of the update signature.
+1. **Try the in-app update end to end.** The code and scripts are in place ([docs/UPDATES.md](docs/UPDATES.md)): publish a signed release, then a newer one, and install it from the older build (1.1.2 → 1.1.3). Not yet tried against a real GitHub release; macOS and the Linux AppImage path are untested.
 
-## Low priority
+## Very low priority / to evaluate
 
-4. **Front matter in the Visual editor:** nested maps and multi-line values are still edited as source.
+2. **Automate signed releases** with a GitHub Actions workflow (build on Windows, macOS and Linux with the `TAURI_SIGNING_PRIVATE_KEY` secrets and upload `latest.json`). Releases are built by hand, which is enough for now.
+3. **Windows code signing (Authenticode)** so SmartScreen does not warn on the installer; independent of the update signature.
 
 ## To check
 

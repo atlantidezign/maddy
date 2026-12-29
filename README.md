@@ -3,8 +3,6 @@
 </p>
 
 
-<p align="center"><strong>INSANELY FAST (AND USEFUL) MARKDOWN EDITOR</strong></p>
-
 <p align="center">A fast, powerful desktop Markdown editor that also handles images well, including those referenced by relative paths.</p>
 
 <p align="center">Tauri 2 (Rust) · React · TypeScript · Vite</p>
@@ -32,7 +30,7 @@
 ### Three ways to work
 
 - **Preview**: read-only, the default when you open a file.
-- **Visual editor** (pencil icon): double-click a block to edit it, **+** adds a block (paragraph, heading, list, task list, quote, table, code, Mermaid, formula, HTML, rule, front matter), **−** removes it, the arrows reorder. Text blocks use rich text (bold, italic, strike, code, links, headings, lists, quote); HTML, Mermaid, formulas, code and front matter open as source with a live preview; tables open as a grid. Anything the rich editor could not reproduce faithfully opens as source, so meaning is never lost.
+- **Visual editor** (pencil icon): double-click a block to edit it, **+** adds a block (paragraph, heading, list, task list, quote, table, code, Mermaid, formula, HTML, rule, front matter), **−** removes it, the arrows reorder. Text blocks use rich text (bold, italic, strike, code, links, headings, lists, quote); HTML, Mermaid, formulas and code open as source with a live preview; front matter opens as a form of fields (nested maps and multi-line values included, kept as written); tables open as a grid. Anything the rich editor could not reproduce faithfully opens as source, so meaning is never lost.
 - **Code editor** (tag icon): plain Markdown with syntax highlighting, code folding, multi-cursor (`Ctrl+click`, `Alt+drag`, `Ctrl+D`) and optional spellcheck in the language you choose.
 - Split view with synchronized scroll, outline with a minimap, search and replace, tabs, recovery of untitled documents.
 

@@ -520,7 +520,10 @@
       "remove": "Retirer le champ",
       "list": "Liste de valeurs (une par ligne)",
       "listHint": "Un élément par ligne",
-      "source": "Modifier comme source"
+      "source": "Modifier comme source",
+      "nested": "Valeurs imbriquées / texte multiligne (lignes en retrait sous le champ)",
+      "blockHint": "Lignes en retrait : champs imbriqués ou valeur multiligne",
+      "block": "Contenu imbriqué ou multiligne"
     }
   },
   "attachments": {

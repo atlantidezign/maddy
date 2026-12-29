@@ -520,7 +520,10 @@
       "remove": "删除字段",
       "list": "值列表（每行一个）",
       "listHint": "每行一项",
-      "source": "以源码编辑"
+      "source": "以源码编辑",
+      "nested": "嵌套值 / 多行文本（字段下方缩进的行）",
+      "blockHint": "缩进行：嵌套字段或多行值",
+      "block": "嵌套或多行内容"
     }
   },
   "attachments": {

@@ -520,7 +520,10 @@
       "remove": "Quitar campo",
       "list": "Lista de valores (uno por línea)",
       "listHint": "Un elemento por línea",
-      "source": "Editar como fuente"
+      "source": "Editar como fuente",
+      "nested": "Valores anidados / texto de varias líneas (líneas con sangría bajo el campo)",
+      "blockHint": "Líneas con sangría: campos anidados o un valor de varias líneas",
+      "block": "Contenido anidado o de varias líneas"
     }
   },
   "attachments": {

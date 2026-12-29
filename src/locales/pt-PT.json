@@ -520,7 +520,10 @@
       "remove": "Remover campo",
       "list": "Lista de valores (um por linha)",
       "listHint": "Um item por linha",
-      "source": "Editar como fonte"
+      "source": "Editar como fonte",
+      "nested": "Valores aninhados / texto de várias linhas (linhas recuadas sob o campo)",
+      "blockHint": "Linhas recuadas: campos aninhados ou um valor de várias linhas",
+      "block": "Conteúdo aninhado ou de várias linhas"
     }
   },
   "attachments": {

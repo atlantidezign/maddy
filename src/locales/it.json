@@ -520,7 +520,10 @@
       "remove": "Rimuovi campo",
       "list": "Elenco di valori (uno per riga)",
       "listHint": "Un elemento per riga",
-      "source": "Modifica come sorgente"
+      "source": "Modifica come sorgente",
+      "nested": "Valori annidati / testo su più righe (righe rientrate sotto il campo)",
+      "blockHint": "Righe rientrate: campi annidati o un valore su più righe",
+      "block": "Contenuto annidato o su più righe"
     }
   },
   "attachments": {

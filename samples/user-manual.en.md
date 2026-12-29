@@ -51,7 +51,7 @@ The document is drawn as in Preview, split into **blocks**: a paragraph, a headi
 - Text blocks open in **rich text**: bold, italic, strikethrough, inline code, links, headings, lists and quotes, with a small toolbar and the usual shortcuts.
 - **Tables** open as a grid: type in cells, add or delete rows and columns, set column alignment.
 - **HTML, Mermaid diagrams, formulas, code and definitions** open as source text with a live preview underneath.
-- **Front matter** (the YAML header between `---` lines) opens as a form of fields. Fields with several values take one value per line. *Edit as source* switches to plain text.
+- **Front matter** (the YAML header between `---` lines) opens as a form of fields. Fields with several values take one value per line. Nested fields and multi-line values (for example `author:` with indented keys below it, or a text written with `|`) show as an indented text area under the field: edit them with the same indentation; the **⋮** button adds or removes it. *Edit as source* switches to plain text.
 - Text that rich editing could not reproduce faithfully (for example inline HTML or footnotes) opens as clean Markdown source, so its meaning never changes.
 - Click a task checkbox to tick it without opening the block.
 - Formatting shortcuts (such as `Ctrl+B`) work while the focus is on the blocks or inside a block being edited, not inside the front matter fields or the source boxes.

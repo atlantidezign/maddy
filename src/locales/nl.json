@@ -520,7 +520,10 @@
       "remove": "Veld verwijderen",
       "list": "Lijst met waarden (één per regel)",
       "listHint": "Eén item per regel",
-      "source": "Als bron bewerken"
+      "source": "Als bron bewerken",
+      "nested": "Geneste waarden / tekst over meerdere regels (ingesprongen regels onder het veld)",
+      "blockHint": "Ingesprongen regels: geneste velden of een waarde over meerdere regels",
+      "block": "Geneste inhoud of inhoud over meerdere regels"
     }
   },
   "attachments": {

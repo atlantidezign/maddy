@@ -1,7 +1,7 @@
 [package]
 name = "maddy"
-version = "1.1.2"
-description = "Maddy: insanely fast (and useful) Markdown editor"
+version = "1.1.3"
+description = "Maddy: madly good Markdown viewer and editor"
 authors = ["Alessandro Di Michele <atlantidezign@gmail.com>"]
 license = "MIT"
 edition = "2021"

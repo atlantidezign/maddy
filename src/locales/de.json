@@ -520,7 +520,10 @@
       "remove": "Feld entfernen",
       "list": "Werteliste (eine pro Zeile)",
       "listHint": "Ein Eintrag pro Zeile",
-      "source": "Als Quelltext bearbeiten"
+      "source": "Als Quelltext bearbeiten",
+      "nested": "Verschachtelte Werte / mehrzeiliger Text (eingerückte Zeilen unter dem Feld)",
+      "blockHint": "Eingerückte Zeilen: verschachtelte Felder oder ein mehrzeiliger Wert",
+      "block": "Verschachtelter oder mehrzeiliger Inhalt"
     }
   },
   "attachments": {

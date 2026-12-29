@@ -51,7 +51,7 @@ Il documento è disegnato come nell'Anteprima, diviso in **blocchi**: un paragra
 - I blocchi di testo si aprono in **testo ricco**: grassetto, corsivo, barrato, codice, link, titoli, liste e citazioni, con una piccola barra e le scorciatoie solite.
 - Le **tabelle** si aprono come griglia: scrivi nelle celle, aggiungi o elimini righe e colonne, imposta l'allineamento.
 - **HTML, diagrammi Mermaid, formule, codice e definizioni** si aprono come testo sorgente con anteprima dal vivo sotto.
-- Il **front matter** (l'intestazione YAML tra due righe `---`) si apre come modulo di campi. I campi con più valori usano un valore per riga. *Modifica come sorgente* passa al testo semplice.
+- Il **front matter** (l'intestazione YAML tra due righe `---`) si apre come modulo di campi. I campi con più valori usano un valore per riga. I campi annidati e i valori su più righe (ad esempio `author:` con chiavi rientrate sotto, o un testo scritto con `|`) compaiono come area di testo rientrata sotto il campo: modificali mantenendo il rientro; il pulsante **⋮** la aggiunge o la toglie. *Modifica come sorgente* passa al testo semplice.
 - Il testo che la modifica ricca non saprebbe riprodurre fedelmente (per esempio HTML in linea o note a piè di pagina) si apre come Markdown sorgente pulito, così il significato non cambia mai.
 - Clicca la casella di un'attività per spuntarla senza aprire il blocco.
 - Le scorciatoie di formattazione (come `Ctrl+B`) funzionano con il focus sui blocchi o dentro un blocco in modifica, non nei campi del front matter né nei riquadri sorgente.

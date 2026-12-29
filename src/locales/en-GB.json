@@ -520,7 +520,10 @@
       "remove": "Remove field",
       "list": "List of values (one per line)",
       "listHint": "One item per line",
-      "source": "Edit as source"
+      "source": "Edit as source",
+      "nested": "Nested values / multi-line text (indented lines below the field)",
+      "blockHint": "Indented lines: nested fields or a multi-line value",
+      "block": "Nested or multi-line content"
     }
   },
   "attachments": {

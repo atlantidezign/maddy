@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.3]
+
+Front matter in the Visual editor, a tidier About box, and the first update to test the in-app updater from 1.1.2.
+
+### Added
+
+- **Front matter: nested maps and multi-line values in the Visual editor.** Fields with nested keys, block scalars (`|`, `>`), multi-line values, anchors or lists of maps used to open as raw source. They now show in the form: the part below the key is an indented text area (the **⋮** button adds or removes it), kept exactly as written, together with comments and blank lines. Only text that is not a list of `key: value` entries still opens as source.
+
+### Changed
+
+- **New Maddy branding.** New logo (white plate with the MADDY lettering and a purple panel with the "MADLY GOOD MARKDOWN VIEWER & EDITOR" tagline) and a new symbol (the M with eyes and arrow). The wordmark is a single image with its own background, so it reads the same on every dark and light theme (the light-theme darkening of the Welcome logo is gone). The old "INSANELY FAST (AND USEFUL)" claim is replaced by the new tagline (About box, README, package and installer descriptions). New GitHub social preview image (`docs/repository-open-graph.png`). New application, installer, tray and splash icons (all sizes, `.ico` and `.icns` included), About logo and README header.
+- About: removed the "Application" label above the name.
+
 ## [1.1.2]
 
 ### Added
